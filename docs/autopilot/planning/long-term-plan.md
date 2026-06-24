@@ -1,0 +1,86 @@
+# LIULIAN autopilot — long-term plan (canonical · ✅ APPROVED 2026-06-24)
+
+> The full plan the autopilot daily driver advances. **This is the approval doc** the first-run
+> contract links to. Federation scope = all 10 repos **except `liulian-python`** (read-only).
+> Phase detail + per-repo state: [`../_source/roadmap.md`](../_source/roadmap.md). Web task
+> cards: [`liulian-web/docs/roadmap/BACKLOG.md`](../../../../liulian-web/docs/roadmap/BACKLOG.md).
+> Effort method: per-phase **PERT** in **autopilot-runs** (1 run = one ≥30-min daily session ≈
+> one work unit); `tE=(O+4M+P)/6`. Estimates are seed values, **calibrated from run 1** (see
+> [`../time/estimates.md`](../time/estimates.md)).
+
+## Positioning (what the plan must protect)
+
+LIULIAN is the **TS/ST-native, open-source, sovereign** alternative to enterprise AI-BI
+(Tableau/Looker/Domo) and FP&A tools (Cube/Energent) — prediction-intervals-first, local-LLM-
+capable, with a **fused agent that speaks at the canvas** (F1–F6), in a vertical scientific-AI
+wedge (hydrology/energy/clinical). swiss-river is the flagship dataset + the public-benchmark
+surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightly leaderboard).
+
+## Plan overview (one row per phase — the contract table)
+
+| Phase | Goal (definition of done) | Effort O·M·P → **tE** | Maps to | Status |
+|---|---|---|---|---|
+| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01); visual-regression harness (W0-02); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (day-1 = W0-01) |
+| **F1 · Web flagship to spec** | Close `/forecast` R5/R8 gaps (SpecDrawer, real ChartPicker swap, counterfactual overlay, live `#corr`, save/load, per-cell re-derive, real inference) + Data/Visualize surfaces (import, schema editor, graft, Easel). | 12·16·24 → **~17 runs** | M2 | todo |
+| **F2 · Agent fused-mode** | F1–F6 on real surfaces (anchored bubbles, prefetch, reasoning footnotes, reversible diffs, shared-cursor, ghost-panel) + the `liulian-agent` SSE contract they need. | 8·11·18 → **~12 runs** | M2/M5 | todo (⚠ agent) |
+| **F3 · Public & science surfaces** | Forecast outlook (ecological thresholds 18/21/25 °C), station map + topology, public reports `/r/{slug}`, save & share + the `liulian-api` endpoints they need. | 8·11·16 → **~11 runs** | M2/M3 | todo (⚠ api) |
+| **F4 · Deploy & ops** | Reproducible container deploy for web+api+agent (devcontainer/Docker, off the NTFS mount), a status page, the cost ledger (`liulian-ops` / `liulian-dev-env`). | 6·9·14 → **~9 runs** | M3 | todo |
+| **F5 · Mobile + polish + i18n** | `liulian-mobile` tri-native parity; web a11y (WCAG AA) + perf budgets + motion discipline; `next-intl` EN/ZH/DE/FR; automate the 4 self-tests in CI. | 10·14·22 → **~15 runs** | M3 | todo |
+| **F6 · Production go-live** | Public hosting + domain + TLS; secrets mgmt; api/agent auth (Clerk); status page; observability (logs/metrics/traces/uptime); go-live runbook. Money/DNS/secret steps = human-gated cards. | 8·12·20 → **~13 runs** | M3 | todo · human-gated |
+| **F7 · Commercial-scale hardening** | Multi-tenancy + RBAC + audit; metering + billing; autoscaling (Helm/K8s); model-serving scale (BentoML/Ray Serve); TS-DB scale (TimescaleDB); security/compliance; SLA + DR; onboarding + pricing + marketing + legal. | 30·45·75 → **~47 runs** | M4–M6 | todo · human-gated |
+| **C · python→web coverage** *(cross-cutting, all phases)* | Capability matrix (python cap → api endpoint → web surface → status) driven to full coverage; python-blocked rows surfaced as `INTERVENTION`, never executed. | 8·14·26 → **~15 runs** | M2–M4 | ongoing |
+
+**Rollup:** ~**145–220 autopilot-runs** to a deployable, demo-able, then **commercially
+scalable** LIULIAN. F0–F5 (~70 runs) reaches a deployable multi-surface product; **F6** (~13)
+puts it live; **F7** (~47) hardens it for paid, multi-tenant scale; **track C** (~15,
+cross-cutting) guarantees python→web capability coverage. At a realistic cadence (skipped days +
+human-gated waits for legal / payment / infra) that is **≈ 5–9 months** of calendar time.
+Re-estimated every run from actuals.
+
+## Selection rule (what the daily run picks)
+
+Top unblocked item by phase (F0 → F7) then priority (P0 → P2), with cross-cutting **track C**
+advanced whenever a surface ships (keep the coverage matrix current). Needs a `liulian-python`
+change → skip, log `INTERVENTION NEEDED`, take the next. A **human-gated** card (money / DNS /
+secrets / legal / payment) → prepare it, surface it, do **not** execute — take the next instead.
+One unit per run (more if trivial). Always: feature branch + PR, no auto-merge; design bans +
+tokens; protect the 5 differentiators above.
+
+## Commercialization & python→web coverage (the two explicit guarantees)
+
+**1 · Every python capability reachable from the web.** Driven as cross-cutting track C (matrix:
+[`../coverage/capability-coverage.md`](../coverage/capability-coverage.md)): each `liulian-python`
+capability → its `liulian-api` endpoint → the web surface that consumes it → status. Each run
+pushes the matrix toward all-green on the api/web/agent side. Because `liulian-python` is
+**read-only**, a row that needs an engine change is logged as `INTERVENTION NEEDED` (exact change
+spelled out) and handed to you — never executed. The guarantee the autopilot *can* keep: full
+coverage of everything reachable without a python change, plus a current, explicit list of the
+rows that need one.
+
+**2 · A directly commercializable, scalable product.** That is **F6** (go-live) + **F7**
+(commercial-scale hardening), mapping to platform milestones M3–M6. The autopilot does all the
+**code / config / docs** work (multi-tenancy, RBAC, metering, autoscaling manifests,
+model-serving, DB scale, onboarding, pricing/marketing pages, legal-doc drafts). The
+**irreversible real-world steps** — buying a domain, provisioning paid hosting, holding
+production secrets, signing legal terms, enabling a payment processor — are prepared as
+**human-gated cards** you execute. No autopilot run charges money, registers a domain, or accepts
+legal terms on its own.
+
+## Next up (immediate queue)
+
+1. **W0-01** · fix `liulian-web` local dev path (`pnpm dev` broken on NTFS) — *F0, P0, day-1*.
+2. **W0-02** · playwright visual-regression harness for the web demo — *F0, P0, docs-only, safe*.
+3. **F0-assess** · per-repo health sweep (build/serve/CI for the 7 dormant repos) → write findings
+   into `../_source/roadmap.md`.
+4. **C-bootstrap** · fill the python→web coverage matrix (`../coverage/capability-coverage.md`)
+   from a real read of `liulian-python` capabilities + `liulian-api` endpoints — *track C, ongoing*.
+5. Then `liulian-web/docs/roadmap/BACKLOG.md` ordering (W1 forecast-canvas cards …).
+
+## Change log
+
+| Date | Run | Change |
+|---|---|---|
+| 2026-06-24 | bootstrap | Installed autopilot (federation scope). Seeded plan root. Fixed NTFS filemode on 10 repos. Day-1 = W0-01. |
+| 2026-06-24 | first-planning-pass | Perceive refresh (cross-repo git log + competitor/SOTA scan). Finalized this plan: 6 phases (F0–F5), PERT effort in autopilot-runs (~70 total), competitive positioning + 5 differentiators. Updated `_source/roadmap.md` with per-repo activity + competitive context. |
+| 2026-06-24 | plan-expand | Added **F6 (production go-live)** + **F7 (commercial-scale hardening)** + cross-cutting **track C (python→web capability coverage)**. Rollup ~70 → **~145–220 runs (≈ 5–9 months)**. Encoded the two explicit guarantees (full python→web coverage via a matrix + `INTERVENTION` for engine-blocked rows; commercially-scalable via F6/F7 with human-gated money/DNS/secret/legal steps). Seeded `coverage/capability-coverage.md`. |
+| 2026-06-24 | **APPROVED** | User approved the expanded F0–F7 + track C plan. Locked as the baseline the daily run advances. First autonomous run armed for **03:00 → W0-01**. |
