@@ -26,7 +26,7 @@ surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightl
 
 | Phase | Goal (definition of done) | Effort O·M·P → **tE** | Maps to | Status |
 |---|---|---|---|---|
-| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅); visual-regression harness (W0-02 ✅ incr.1); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 + W0-02·1 done; next: repo sweep / W0-03) |
+| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅); visual-regression harness (W0-02 ✅ incr.1); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 ✅, W0-02·1 ✅, repo health sweep incr. 1–3 ✅; next: W0-03 CI + `F0-venv-rehydrate`/W0-04) |
 | **F1 · Web flagship to spec** | Close `/forecast` R5/R8 gaps (SpecDrawer, real ChartPicker swap, counterfactual overlay, live `#corr`, save/load, per-cell re-derive, real inference) + Data/Visualize surfaces (import, schema editor, graft, Easel). | 12·16·24 → **~17 runs** | M2 | todo |
 | **F2 · Agent fused-mode** | F1–F6 on real surfaces (anchored bubbles, prefetch, reasoning footnotes, reversible diffs, shared-cursor, ghost-panel) + the `liulian-agent` SSE contract they need. | 8·11·18 → **~12 runs** | M2/M5 | todo (⚠ agent) |
 | **F3 · Public & science surfaces** | Forecast outlook (ecological thresholds 18/21/25 °C), station map + topology, public reports `/r/{slug}`, save & share + the `liulian-api` endpoints they need. | 8·11·16 → **~11 runs** | M2/M3 | todo (⚠ api) |
