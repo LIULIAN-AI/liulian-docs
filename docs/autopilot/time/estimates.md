@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.0
+version: 0.2.1
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -29,9 +29,11 @@ runs produce data.
 | Date | Item | Est (rounds) | Actual (rounds) | AI-time | Human-time | Δ / note |
 |---|---|---|---|---|---|---|
 | 2026-06-27 | W0-01 fix dev path | 3.5 | 7 | ~25 min | 0 | **2.0×** — NTFS symlink false-start (~1.5 rds) + slow fuseblk install/boot. Snapshot: [`estimate-2026-06-27.md`](estimate-2026-06-27.md) |
+| 2026-06-27 | W0-02 visual-regression (incr. 1) | 4.2 | 5 | ~10 min | 0 | **1.19×** — smooth; +1 round for `playwright install chromium`. 6 demo surfaces; popups deferred. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
 | Category | Coefficient | n | Apply |
 |---|---|---|---|
 | `dev-env-fix` | **2.0** | 1 | ×2 seed estimates for tooling/dev-env repair cards until n≥3 narrows it |
+| `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |

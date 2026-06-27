@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.1
+version: 1.0.2
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -26,7 +26,7 @@ surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightl
 
 | Phase | Goal (definition of done) | Effort O·M·P → **tE** | Maps to | Status |
 |---|---|---|---|---|
-| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅ 2026-06-27); visual-regression harness (W0-02); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 done → next W0-02) |
+| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅); visual-regression harness (W0-02 ✅ incr.1); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 + W0-02·1 done; next: repo sweep / W0-03) |
 | **F1 · Web flagship to spec** | Close `/forecast` R5/R8 gaps (SpecDrawer, real ChartPicker swap, counterfactual overlay, live `#corr`, save/load, per-cell re-derive, real inference) + Data/Visualize surfaces (import, schema editor, graft, Easel). | 12·16·24 → **~17 runs** | M2 | todo |
 | **F2 · Agent fused-mode** | F1–F6 on real surfaces (anchored bubbles, prefetch, reasoning footnotes, reversible diffs, shared-cursor, ghost-panel) + the `liulian-agent` SSE contract they need. | 8·11·18 → **~12 runs** | M2/M5 | todo (⚠ agent) |
 | **F3 · Public & science surfaces** | Forecast outlook (ecological thresholds 18/21/25 °C), station map + topology, public reports `/r/{slug}`, save & share + the `liulian-api` endpoints they need. | 8·11·16 → **~11 runs** | M2/M3 | todo (⚠ api) |
@@ -76,10 +76,10 @@ legal terms on its own.
 
 1. ~~**W0-01** · fix `liulian-web` local dev path~~ — ✅ **DONE 2026-06-27** (`scripts/dev-linux.sh`,
    hoisted+copy install on ext4 store; `/forecast` HTTP 200). PR on `feat/web-w0-01-dev-path-2026-06-27`.
-2. **W0-02** · playwright visual-regression harness for the web demo — *F0, P0, now unblocked
-   (app boots), safe*. ← **next run picks this.**
-3. **F0-assess** · per-repo health sweep (build/serve/CI for the 7 dormant repos) → write findings
-   into `../_source/roadmap.md`.
+2. ~~**W0-02** · playwright visual-regression harness~~ — ✅ **DONE 2026-06-27 (incr. 1)**:
+   6 demo surfaces baselined (`pnpm test:visual`). Increment 2 = the 4 in-SPA popups (still `todo`).
+3. **F0-assess** · per-repo health sweep (build/serve/CI for the 8 dormant repos) → write findings
+   into `../_source/roadmap.md`. ← **strong candidate for next run** (breadth before F1 depth).
 4. **C-bootstrap** · fill the python→web coverage matrix (`../coverage/capability-coverage.md`)
    from a real read of `liulian-python` capabilities + `liulian-api` endpoints — *track C, ongoing*.
 5. Then `liulian-web/docs/roadmap/BACKLOG.md` ordering (W1 forecast-canvas cards …).
@@ -92,4 +92,4 @@ legal terms on its own.
 | 2026-06-24 | first-planning-pass | Perceive refresh (cross-repo git log + competitor/SOTA scan). Finalized this plan: 6 phases (F0–F5), PERT effort in autopilot-runs (~70 total), competitive positioning + 5 differentiators. Updated `_source/roadmap.md` with per-repo activity + competitive context. |
 | 2026-06-24 | plan-expand | Added **F6 (production go-live)** + **F7 (commercial-scale hardening)** + cross-cutting **track C (python→web capability coverage)**. Rollup ~70 → **~145–220 runs (≈ 5–9 months)**. Encoded the two explicit guarantees (full python→web coverage via a matrix + `INTERVENTION` for engine-blocked rows; commercially-scalable via F6/F7 with human-gated money/DNS/secret/legal steps). Seeded `coverage/capability-coverage.md`. |
 | 2026-06-24 | **APPROVED** | User approved the expanded F0–F7 + track C plan. Locked as the baseline the daily run advances. First autonomous run armed for **03:00 → W0-01**. |
-| 2026-06-27 | run #1 (W0-01) | First autonomous run. **W0-01 done** (NTFS dev path repaired via `scripts/dev-linux.sh`; `/forecast` HTTP 200, screenshot verified). Back-filled stamps on all 4 plan-root docs. Logged first calibration point: `dev-env-fix` coeff **2.0** (W0-01 actual 7 rds vs est 3.5). Time snapshot: `time/estimate-2026-06-27.md`. F0 1/~6 runs in. Version 1.0.0 → 1.0.1 (status edit). |
+| 2026-06-27 | run #1 (W0-01 + W0-02·1) | First autonomous run, **two units**. **W0-01 done** (NTFS dev path repaired via `scripts/dev-linux.sh`; `/forecast` HTTP 200, screenshot verified). **W0-02 incr. 1 done** (visual-regression harness, 6 demo surfaces baselined; injected-probe test confirms it catches regressions). Back-filled stamps on all 4 plan-root docs. Calibration: `dev-env-fix` **2.0**, `scaffold-test` **1.19**. Time snapshot: `time/estimate-2026-06-27.md`. F0 ~2/6 units in. Version 1.0.1 → 1.0.2. |
