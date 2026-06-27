@@ -98,8 +98,10 @@ code** (source compiles clean; compose validates). Verified: `readlink .venv/bin
 imports) → **`liulian-api` boots**. `/api/openapi.json` lists **19 paths**, and every web-consumed
 route returns **HTTP 200**: `/healthz`, `/datasets`, `/datasets/swiss-river-1990/stations` (real
 CSV — 28 stations), `/forecasts`, `/models`, `/experiments`. So the **api side of the python→web pipe
-is live** (serving stub data, as the matrix records). `agent` still pending the same rehydrate; the
-reproducible helper (`liulian-api/scripts/dev-api.sh`, W0-01 pattern) is the immediate follow-up.
+is live** (serving stub data, as the matrix records). The reproducible helper
+**`liulian-api/scripts/dev-api.sh`** (W0-01 pattern, idempotent) is **committed** (`0b38739`, local,
+on `feat/api-dev-venv-rehydrate-2026-06-27`) — verified to boot the api. `agent` venv still pending
+the same off-mount rehydrate.
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
