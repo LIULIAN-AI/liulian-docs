@@ -1,6 +1,6 @@
 ---
 autopilot_doc: playbook
-version: 0.2.0
+version: 0.3.0
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -16,3 +16,5 @@ updated: 2026-06-27
 | `stamp.py check` flags `long-term-plan.md` / `estimates.md` as `no-date-in-name` | stamp.py `_ROLLING` whitelist only knows `plan.md`/`playbook.md`/`changelog.md`/`README.md`/`index.md`, not our chosen filenames | Expected false-positive: both ARE rolling docs (stable name by design, heavily linked). Keep the frontmatter stamp; do **not** date their filenames. This run's point-in-time estimate is the separate dated `time/estimate-<date>.md`. (Future option: rename to `plan.md`, but inbound links make that costlier than the cosmetic flag.) |
 | git shows all tracked files modified (`100644→100755`) | NTFS reports every file executable | `git config core.fileMode false` (local, reversible). Applied to all 10 repos 2026-06-24. |
 | `--resume` of a giant session times out | huge transcript replay > 240 s | autopilot uses a FRESH `claude -p` seeded from these plan docs, never `--resume`. |
+| New Playwright spec added to a shared `testDir` silently breaks `playwright test` | the default config has `testDir: './e2e'` with no `testMatch`, so ANY `e2e/*.spec.ts` is auto-discovered — a visual-regression spec with its own snapshot path then fails on "missing snapshots" under the main config | Give the special suite its own config AND add `testIgnore: ['**/<spec>.spec.ts']` to the main config. Verify with `playwright test --list`. (W0-02, found by second-pass review 2026-06-27.) |
+| Playwright visual baselines fail on another machine | font anti-aliasing differs per OS; a flat `snapshotPathTemplate` compares cross-platform | platform-scope the template: `snapshotPathTemplate: 'verify/baseline/{platform}/{arg}{ext}'`, re-baseline per platform. Also note CDN-font pages over `file://` are network-dependent (self-host fonts to remove it). |
