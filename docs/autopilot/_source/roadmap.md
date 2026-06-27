@@ -93,6 +93,14 @@ torch). Until then the runtime smoke (`uvicorn` / `docker compose up`) is blocke
 code** (source compiles clean; compose validates). Verified: `readlink .venv/bin/python` on `api` +
 `agent` both return the dead reparse tag.
 
+**Then proved the fix for `api` (`F0-venv-rehydrate`):** `uv venv` on an off-mount ext4 store
+(`~/.cache/liulian-api/venv`) + the deps **minus** the heavy `liulian @ git+…` (which the api never
+imports) → **`liulian-api` boots**. `/api/openapi.json` lists **19 paths**, and every web-consumed
+route returns **HTTP 200**: `/healthz`, `/datasets`, `/datasets/swiss-river-1990/stations` (real
+CSV — 28 stations), `/forecasts`, `/models`, `/experiments`. So the **api side of the python→web pipe
+is live** (serving stub data, as the matrix records). `agent` still pending the same rehydrate; the
+reproducible helper (`liulian-api/scripts/dev-api.sh`, W0-01 pattern) is the immediate follow-up.
+
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
 Enterprise AI-BI (Tableau Next/Agent, Looker BI/Dashboard Agents, Domo, Power BI) and FP&A tools

@@ -89,3 +89,7 @@ agent work). **Python-change path:** rows 3,4 only.
   when `liulian-api` wires the engine or `liulian-web` adds surfaces — a `◐ partial` flips to `✅`
   the run the api endpoint starts calling `liulian-python` and the web renders the real result.
 - **Not claimed:** that any ◐ row is "done". Reachable ≠ engine-backed. Only row 6 is engine-real.
+- **Runtime-verified 2026-06-27 (run #2):** `liulian-api` was rehydrated off-mount and **booted** —
+  all web-consumed endpoints return **HTTP 200** (`/healthz`, `/datasets`, `.../stations`, `/forecasts`,
+  `/models`, `/experiments`; 19 paths). Confirms the ◐ rows' api side *serves* live (stub data); it
+  does not upgrade any status — the engine-backing is still missing.
