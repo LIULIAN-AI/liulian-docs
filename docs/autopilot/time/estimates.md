@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.1
+version: 0.2.2
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -30,6 +30,7 @@ runs produce data.
 |---|---|---|---|---|---|---|
 | 2026-06-27 | W0-01 fix dev path | 3.5 | 7 | ~25 min | 0 | **2.0×** — NTFS symlink false-start (~1.5 rds) + slow fuseblk install/boot. Snapshot: [`estimate-2026-06-27.md`](estimate-2026-06-27.md) |
 | 2026-06-27 | W0-02 visual-regression (incr. 1) | 4.2 | 5 | ~10 min | 0 | **1.19×** — smooth; +1 round for `playwright install chromium`. 6 demo surfaces; popups deferred. |
+| 2026-06-27 | C-bootstrap (coverage matrix) | 4 | 5 | ~15 min | 0 | **1.25×** — 3 parallel `Explore` passes (api/python/web) + synthesis + 15-row matrix + INTERVENTION log. Cost is breadth (3 repos), not depth. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -37,3 +38,4 @@ runs produce data.
 |---|---|---|---|
 | `dev-env-fix` | **2.0** | 1 | ×2 seed estimates for tooling/dev-env repair cards until n≥3 narrows it |
 | `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |
+| `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |

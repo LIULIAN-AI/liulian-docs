@@ -1,50 +1,91 @@
+---
+autopilot_doc: coverage
+version: 0.2.0
+created: 2026-06-27
+updated: 2026-06-27
+---
 # python → web capability coverage matrix (track C)
 
 > The artifact behind guarantee #1: **every `liulian-python` capability is reachable from the
 > web.** One row per engine capability → the `liulian-api` endpoint that exposes it → the web
-> surface that consumes it → status. The daily autopilot run keeps this current; it is the
-> definition-of-done for "full coverage".
+> surface that consumes it → status → the concrete path to green.
 >
 > `liulian-python` is **read-only**. A row that needs an engine change is marked `⛔ needs-py`
-> and logged as `INTERVENTION NEEDED` with the exact change — **never executed on python**.
+> and logged in the INTERVENTION table — **never executed on python**.
+>
+> **Bootstrapped 2026-06-27 (run #2)** from a real, read-only 3-repo sweep (`liulian-python`
+> capabilities · `liulian-api` endpoints · `liulian-web` consumption). Statuses below are
+> evidence-based, not seeds.
 
 ## Status legend
 
-- `✅ covered` — endpoint exists **and** a web surface consumes it (both verified this/last run).
-- `◐ partial` — one side exists (api or web), not both, **or** stubbed / mocked.
-- `✗ gap` — neither side built yet (api/web work in scope → schedule it).
-- `⛔ needs-py` — blocked on a `liulian-python` change → `INTERVENTION NEEDED`, hand to user.
-- `? to-verify` — seed row, not yet checked against the live code (first-run audit).
+- `✅ covered` — endpoint real **and** a web surface consumes it (both verified).
+- `◐ partial` — the surface is reachable, but one side is a stub / mock / demo (not engine-backed).
+- `✗ gap` — neither api nor web exposes it yet (api/web work in scope → schedule it).
+- `⛔ needs-py` — blocked on a `liulian-python` change → `INTERVENTION NEEDED`, handed to the user.
 
-> Seed rows below are `? to-verify` **on purpose** — they are a *hypothesis* of the engine
-> surface, not a verified claim. The **C-bootstrap** run replaces every `?` with a checked status
-> by reading the real `liulian-python` capabilities + `liulian-api` routes. Do not cite a seed row
-> as "covered" until it has been audited.
+## Headline finding (what the matrix proves)
 
-## Matrix (seed — audit at C-bootstrap)
+1. **The pipe is already wired end-to-end.** `liulian-web` server-side-fetches real `liulian-api`
+   routes for forecasts / datasets / experiments / reports, plus the `liulian-agent` SSE chat —
+   so the *surfaces* exist and are reachable.
+2. **But the api is ~95% stub.** `liulian-api` has **24 endpoints, only ~3 real** (health + the
+   swiss-river CSV `stations`/`timeseries` loaders); it **declares the `liulian-python` dependency
+   but never imports or calls it** — experiments, forecasts, models are in-memory / synthetic.
+   So most capabilities are **◐ partial**: visible on the web, served by demo data, not the engine.
+3. **Closing most ◐ rows needs NO python change.** The engine exposes a stable programmatic entry
+   point (`liulian.pipeline.run_experiment(cfg)`, the `Experiment` class, the `liulian` CLI). The
+   work is **api-side**: make `liulian-api` actually call it. That is in-scope, not an INTERVENTION.
+4. **Exactly two rows are ⛔ needs-py (INTERVENTION).** Prediction intervals (Q05–Q95) and conformal
+   calibration are **not implemented in `liulian-python`** (probabilistic output raises
+   `NotImplementedError`; no conformal code) — yet the `/forecast` fan chart already renders
+   interval bands from *synthetic* data. The product's headline (probabilistic forecasting) is a
+   visual placeholder until the engine produces real intervals. See the INTERVENTION log.
 
-| # | python capability (read-only engine) | liulian-api endpoint | web surface | status |
-|---|---|---|---|---|
-| 1 | Forecast inference (LSTM / PatchTST / DLinear adapters) | `POST /forecast` (to verify) | `/forecast` canvas | ? to-verify |
-| 2 | Prediction intervals (Q05–Q95 quantiles) | part of `/forecast` payload | interval bands on chart | ? to-verify |
-| 3 | Entity-identifier modes (onehot / embedding / per-entity / multi-channel) | model-config param | model / config panel | ? to-verify |
-| 4 | Conformal calibration (coverage-controlled intervals) | `?` | outlook / reliability view | ? to-verify |
-| 5 | Datasets via manifests (e.g. swiss-river-1990) | `GET /datasets`, `GET /datasets/{id}` | Data import / schema editor | ? to-verify |
-| 6 | Task definitions (metrics / loss / batch-prep) | `?` | task picker | ? to-verify |
-| 7 | HPO (Ray Tune + grid fallback, `search_spaces.yaml`) | `?` | tuning panel (likely M3+) | ? to-verify |
-| 8 | Experiment state machine (INIT→TRAIN→EVAL→INFER→COMPLETED) | `GET /experiments/{id}` | run status / history | ? to-verify |
-| 9 | Metrics / eval results | `GET /metrics` | results table | ? to-verify |
-| 10 | Visualization specs (`LiulianChartSpec`) | served as spec JSON | ChartPicker / Easel | ? to-verify |
+## Matrix (verified 2026-06-27, run #2)
 
-> This is a seed of representative capabilities, **not** an exhaustive list. C-bootstrap derives
-> the full row set from the actual `liulian-python` public surface; missing capabilities get added
-> as new rows, not silently dropped.
+| # | python capability (read-only engine) | liulian-api endpoint | web surface | status | path to green |
+|---|---|---|---|---|---|
+| 1 | Forecast inference (17 torch models: LSTM · PatchTST · DLinear · AutoFormer · iTransformer · …; via `run_experiment` / `Experiment.run`) | `GET /forecasts`, `/forecasts/{id}` (stub: synthetic fan / CSV) | `/forecast` fan chart + multi-model overlay; `/studio/inference` | ◐ partial | api: call `liulian.pipeline` instead of `_synth_fan()` |
+| 2 | Model catalog / registry (the 17 models) | `GET /models`, `/models/{id}` (stub `_CATALOG`) | fetched by web, not yet rendered | ◐ partial | api: derive catalog from the real model registry; web: model picker |
+| 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
+| 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
+| 5 | Datasets — catalog (registry: swiss-river ×3 · ETT ×4 · traffic · electricity · PEMS · M4 · …) | `GET /datasets`, `/{id}`, `/{id}/preview` (stub catalog of 5) | `/studio/data` list | ◐ partial | api: build catalog from `data_factory` registry |
+| 6 | Datasets — stations + history (swiss-river-1990, real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**) | `/forecast` stations table + 60-day data table | ✅ covered *(swiss-river-1990 only)* | extend the real loader to the other registry datasets |
+| 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | — (not on experiment config) | — (no train-config UI) | ✗ gap | api: experiment-create accepts `identifier_mode`; web: expose in train UI |
+| 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | — (experiments are stub) | — (no task-config UI) | ✗ gap | api: task config on experiment; web: surface it |
+| 9 | HPO (Ray Tune ASHA + grid fallback; `search_spaces`) | `POST /experiments/{id}/run` (status flip only) | `/studio/train` list (no tuning UI) | ✗ gap | api: real job + HPO; web: tuning panel (plan: M3+) |
+| 10 | Experiment lifecycle + training (state machine INIT→TRAIN→EVAL→INFER→COMPLETED; `Experiment.run`) | `GET/POST /experiments`, `/run` (stub in-memory) | `/studio/train` list | ◐ partial | api: wire `/run` to a real worker calling `Experiment.run` (arq already configured, unused) |
+| 11 | Metrics / eval results (summary dict: rmse·mae·nse + predictions) | (only inside stub forecasts/experiments) | `/forecast` KPI strip (from stub) | ◐ partial | api: expose experiment metrics from the engine summary; web: render real |
+| 12 | Visualization (engine PNG / npz / `results.json` via `liulian/viz`) | (web charts client-side from forecast data) | `/forecast` client-side charts | ◐ partial | web charts itself; engine PNG export not api-exposed (low priority) |
+| 13 | Alerts *(product/api feature — not a python capability)* | `/alerts/rules` CRUD, `/alerts/events` (stub) | `/forecast` alert severity band (mock) | ◐ partial | api: real rule evaluation; web: real timeline — **no python needed** |
+| 14 | Reports / BI canvas save-load *(product/api feature — not python)* | `/reports` CRUD (stub in-memory) | `/studio/insight` list | ◐ partial | api: DB persistence — **no python needed** |
+| 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
-## INTERVENTION log (engine-blocked rows)
+**Tally (15 capability rows):** ✅ 1 · ◐ partial 9 · ✗ gap 3 · ⛔ needs-py 2.
+**Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15) — but only
+row 6 is engine-real. **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/
+agent work). **Python-change path:** rows 3,4 only.
 
-> Rows that turned out to need a `liulian-python` change. Each is a request to the user, never an
-> autopilot edit to the engine. Empty until the first audit finds one.
+## INTERVENTION log (engine-blocked rows — handed to the user, never executed)
 
-| Date | Capability | Why web/api can't reach it without a py change | Exact requested change |
+| Date | Capability | Why web/api can't reach it without a py change | Exact requested change (NOT executed) |
 |---|---|---|---|
-| — | (first audit will populate) | | |
+| 2026-06-27 | **Prediction intervals (Q05–Q95)** | `liulian/tasks/base.py` raises `NotImplementedError` for `output_type='probabilistic'`; models emit a point forecast only. The `/forecast` fan chart's Q05–Q95 bands are currently synthetic (`_synth_fan` in api). No real intervals can flow python→api→web. | Add probabilistic/quantile output to `liulian-python`: a quantile loss (e.g. pinball) + multi-quantile head (or MC-dropout / deep-ensemble interval) in `liulian/tasks` + the torch models, and surface quantiles in the `Experiment.run` summary. Then api maps them to `/forecasts/{id}`. |
+| 2026-06-27 | **Conformal calibration** | No conformal code exists in `liulian-python` (no `conformal` references in active code). A calibrated-coverage outlook (the eco-threshold reliability view, plan F3) has no engine support. | Add a split-conformal calibrator in `liulian-python` (calibration split → conformal quantiles → coverage-controlled intervals), exposed in the run summary. Then api/web build the outlook on top. |
+
+> These two are the **only** rows where guarantee #1 cannot be met without touching the read-only
+> engine. Everything else is reachable with api/web/agent work alone. This is precisely the
+> guarantee the autopilot keeps: full coverage of what's reachable without a python change, plus a
+> current, explicit list of what isn't.
+
+## Method & caveats
+
+- **Evidence:** three read-only `Explore` passes on 2026-06-27 (run #2) — `liulian-api` endpoints
+  (24 found, ~3 real, no python import), `liulian-python` public capabilities (17 models + the
+  entry points above; quantiles/conformal absent), `liulian-web` consumption (server-side `fetch`
+  of the real api routes + agent SSE; landing counters / map SVG / alert rules are mock).
+- **Caveat (research-critic):** statuses reflect the 2026-06-27 read of all three repos. Re-audit
+  when `liulian-api` wires the engine or `liulian-web` adds surfaces — a `◐ partial` flips to `✅`
+  the run the api endpoint starts calling `liulian-python` and the web renders the real result.
+- **Not claimed:** that any ◐ row is "done". Reachable ≠ engine-backed. Only row 6 is engine-real.

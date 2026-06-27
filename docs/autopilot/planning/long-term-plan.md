@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.2
+version: 1.0.3
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -34,7 +34,7 @@ surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightl
 | **F5 · Mobile + polish + i18n** | `liulian-mobile` tri-native parity; web a11y (WCAG AA) + perf budgets + motion discipline; `next-intl` EN/ZH/DE/FR; automate the 4 self-tests in CI. | 10·14·22 → **~15 runs** | M3 | todo |
 | **F6 · Production go-live** | Public hosting + domain + TLS; secrets mgmt; api/agent auth (Clerk); status page; observability (logs/metrics/traces/uptime); go-live runbook. Money/DNS/secret steps = human-gated cards. | 8·12·20 → **~13 runs** | M3 | todo · human-gated |
 | **F7 · Commercial-scale hardening** | Multi-tenancy + RBAC + audit; metering + billing; autoscaling (Helm/K8s); model-serving scale (BentoML/Ray Serve); TS-DB scale (TimescaleDB); security/compliance; SLA + DR; onboarding + pricing + marketing + legal. | 30·45·75 → **~47 runs** | M4–M6 | todo · human-gated |
-| **C · python→web coverage** *(cross-cutting, all phases)* | Capability matrix (python cap → api endpoint → web surface → status) driven to full coverage; python-blocked rows surfaced as `INTERVENTION`, never executed. | 8·14·26 → **~15 runs** | M2–M4 | ongoing |
+| **C · python→web coverage** *(cross-cutting, all phases)* | Capability matrix (python cap → api endpoint → web surface → status) driven to full coverage; python-blocked rows surfaced as `INTERVENTION`, never executed. | 8·14·26 → **~15 runs** | M2–M4 | ongoing · matrix bootstrapped 2026-06-27 (2 needs-py) |
 
 **Rollup:** ~**145–220 autopilot-runs** to a deployable, demo-able, then **commercially
 scalable** LIULIAN. F0–F5 (~70 runs) reaches a deployable multi-surface product; **F6** (~13)
@@ -78,11 +78,15 @@ legal terms on its own.
    hoisted+copy install on ext4 store; `/forecast` HTTP 200). PR on `feat/web-w0-01-dev-path-2026-06-27`.
 2. ~~**W0-02** · playwright visual-regression harness~~ — ✅ **DONE 2026-06-27 (incr. 1)**:
    6 demo surfaces baselined (`pnpm test:visual`). Increment 2 = the 4 in-SPA popups (still `todo`).
-3. **F0-assess** · per-repo health sweep (build/serve/CI for the 8 dormant repos) → write findings
-   into `../_source/roadmap.md`. ← **strong candidate for next run** (breadth before F1 depth).
-4. **C-bootstrap** · fill the python→web coverage matrix (`../coverage/capability-coverage.md`)
-   from a real read of `liulian-python` capabilities + `liulian-api` endpoints — *track C, ongoing*.
-5. Then `liulian-web/docs/roadmap/BACKLOG.md` ordering (W1 forecast-canvas cards …).
+3. ~~**C-bootstrap** · fill the python→web coverage matrix~~ — ✅ **DONE 2026-06-27 (run #2)**:
+   [`coverage/capability-coverage.md`](../coverage/capability-coverage.md) bootstrapped from a real
+   3-repo read (15 rows: ✅1·◐9·✗3·⛔2). **2 INTERVENTION rows** logged (Q05–Q95 intervals + conformal
+   — both unimplemented in `liulian-python`). Re-audit each run a surface ships.
+4. **F0-assess** · per-repo health sweep (build/serve/CI for the 8 dormant repos) → `../_source/roadmap.md`.
+   ← **strong candidate for next run** (breadth before F1 depth).
+5. **api→engine wiring** *(new, from C-bootstrap)* · make `liulian-api` call `liulian.pipeline`
+   instead of stubs — flips the ◐ partial rows (forecasts/experiments/models) toward ✅. F1/F3, api-side.
+6. **W0-02 incr. 2** · the 4 in-SPA popups; then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 
 ## Change log
 
@@ -93,3 +97,4 @@ legal terms on its own.
 | 2026-06-24 | plan-expand | Added **F6 (production go-live)** + **F7 (commercial-scale hardening)** + cross-cutting **track C (python→web capability coverage)**. Rollup ~70 → **~145–220 runs (≈ 5–9 months)**. Encoded the two explicit guarantees (full python→web coverage via a matrix + `INTERVENTION` for engine-blocked rows; commercially-scalable via F6/F7 with human-gated money/DNS/secret/legal steps). Seeded `coverage/capability-coverage.md`. |
 | 2026-06-24 | **APPROVED** | User approved the expanded F0–F7 + track C plan. Locked as the baseline the daily run advances. First autonomous run armed for **03:00 → W0-01**. |
 | 2026-06-27 | run #1 (W0-01 + W0-02·1) | First autonomous run, **two units**. **W0-01 done** (NTFS dev path repaired via `scripts/dev-linux.sh`; `/forecast` HTTP 200, screenshot verified). **W0-02 incr. 1 done** (visual-regression harness, 6 demo surfaces baselined; injected-probe test confirms it catches regressions). Back-filled stamps on all 4 plan-root docs. Calibration: `dev-env-fix` **2.0**, `scaffold-test` **1.19**. Time snapshot: `time/estimate-2026-06-27.md`. F0 ~2/6 units in. Version 1.0.1 → 1.0.2. |
+| 2026-06-27 | run #2 (C-bootstrap) | Reconfigured autopilot to the in-session-cron model first (old headless-PATH bug retired), then ran **track C**: **python→web coverage matrix bootstrapped** from a real read-only 3-repo sweep (`api` 24 endpoints/~3 real/**no engine wiring** · `python` 17 models + stable entry point · `web` consumes the real api routes). **15 rows verified** (✅1·◐9·✗3·⛔2). **2 INTERVENTION rows surfaced** (Q05–Q95 prediction intervals + conformal — unimplemented in read-only `liulian-python`; **not executed**). Key finding: pipe is wired but api is ~95% stub → most rows need **api→engine wiring (no python change)**. Version 1.0.2 → 1.0.3. |
