@@ -1,3 +1,9 @@
+---
+autopilot_doc: playbook
+version: 0.2.0
+created: 2026-06-24
+updated: 2026-06-27
+---
 # LIULIAN autopilot — problem playbook
 
 > Known problems → proven fixes, reused by the daily run + the watchdog (`watch.py`). Append a
@@ -6,6 +12,7 @@
 
 | Signature | Context | Fix that worked |
 |---|---|---|
-| `pnpm dev` → `Cannot find module .../next/dist/bin/next` | NTFS mount; `node_modules/next` is a dead Windows junction | Card W0-01: run in devcontainer / relocate node_modules to ext4 / clean Linux reinstall. Not yet solved — first real W0-01 run. |
+| `pnpm dev` → `Cannot find module .../next/dist/bin/next` | NTFS/fuseblk mount; `node_modules/next` is a dead Windows reparse-tag junction (cross-OS install) | **SOLVED 2026-06-27 (W0-01).** `rm -rf node_modules`, then `pnpm install --frozen-lockfile --config.node-linker=hoisted --config.package-import-method=copy --store-dir ~/.cache/<repo>/pnpm-store`. Hoisted = flat node_modules, no symlinks → immune to dead junctions; copy = safe across the ext4-store→NTFS hop. Run `next dev` with `WATCHPACK_POLLING=true` (inotify unreliable on fuseblk). Codified in `liulian-web/scripts/dev-linux.sh` (idempotent). Verified `/forecast`+`/` → HTTP 200. NB: a pre-created `node_modules` **symlink** to ext4 fails — pnpm `mkdir node_modules` → `ENOTDIR`; install on the mount directly instead. |
+| `stamp.py check` flags `long-term-plan.md` / `estimates.md` as `no-date-in-name` | stamp.py `_ROLLING` whitelist only knows `plan.md`/`playbook.md`/`changelog.md`/`README.md`/`index.md`, not our chosen filenames | Expected false-positive: both ARE rolling docs (stable name by design, heavily linked). Keep the frontmatter stamp; do **not** date their filenames. This run's point-in-time estimate is the separate dated `time/estimate-<date>.md`. (Future option: rename to `plan.md`, but inbound links make that costlier than the cosmetic flag.) |
 | git shows all tracked files modified (`100644→100755`) | NTFS reports every file executable | `git config core.fileMode false` (local, reversible). Applied to all 10 repos 2026-06-24. |
 | `--resume` of a giant session times out | huge transcript replay > 240 s | autopilot uses a FRESH `claude -p` seeded from these plan docs, never `--resume`. |

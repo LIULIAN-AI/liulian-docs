@@ -1,3 +1,9 @@
+---
+autopilot_doc: time
+version: 0.2.0
+created: 2026-06-24
+updated: 2026-06-27
+---
 # LIULIAN autopilot — time / effort estimates
 
 > Formal, calibrated, no guessing. Method (per the autopilot estimator, `estimate.py`):
@@ -22,4 +28,10 @@ runs produce data.
 
 | Date | Item | Est (rounds) | Actual (rounds) | AI-time | Human-time | Δ / note |
 |---|---|---|---|---|---|---|
-| — | (first real run will populate this) | | | | | |
+| 2026-06-27 | W0-01 fix dev path | 3.5 | 7 | ~25 min | 0 | **2.0×** — NTFS symlink false-start (~1.5 rds) + slow fuseblk install/boot. Snapshot: [`estimate-2026-06-27.md`](estimate-2026-06-27.md) |
+
+### Calibration coefficients (actual/estimate, by category)
+
+| Category | Coefficient | n | Apply |
+|---|---|---|---|
+| `dev-env-fix` | **2.0** | 1 | ×2 seed estimates for tooling/dev-env repair cards until n≥3 narrows it |
