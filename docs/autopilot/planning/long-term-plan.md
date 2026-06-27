@@ -82,8 +82,10 @@ legal terms on its own.
    [`coverage/capability-coverage.md`](../coverage/capability-coverage.md) bootstrapped from a real
    3-repo read (15 rows: ✅1·◐9·✗3·⛔2). **2 INTERVENTION rows** logged (Q05–Q95 intervals + conformal
    — both unimplemented in `liulian-python`). Re-audit each run a surface ships.
-4. **F0-assess** · per-repo health sweep (build/serve/CI for the 8 dormant repos) → `../_source/roadmap.md`.
-   ← **strong candidate for next run** (breadth before F1 depth).
+4. **F0-assess** · ✅ incr. 1 (inventory) + incr. 2 (build-readiness — 4 python repos source-compile
+   clean, 2 compose configs validate) + incr. 3-partial **DONE 2026-06-27 (run #2)**. **New blocker
+   card → `F0-venv-rehydrate`**: `api`/`agent` venvs are NTFS-dead (rebuild off-mount, W0-01 pattern).
+   Remaining: CI sweep (**W0-03**) + the runtime serve after venv rehydrate.
 5. **api→engine wiring** *(new, from C-bootstrap)* · make `liulian-api` call `liulian.pipeline`
    instead of stubs — flips the ◐ partial rows (forecasts/experiments/models) toward ✅. F1/F3, api-side.
 6. **W0-02 incr. 2** · the 4 in-SPA popups; then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.

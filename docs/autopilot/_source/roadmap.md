@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 0.1.0
+version: 0.2.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -63,6 +63,35 @@ already has CI (4 workflows) and is the F2 dependency. CI coverage is thin overa
 `api` both ship `docker-compose.dev.yml`, the natural seed for the F4 reproducible container
 deploy that also gets the web app off the NTFS mount. No `liulian-python` inspection was done
 (read-only; out of scope for this pass).
+
+## F0 health sweep — build-readiness pass (2026-06-27, run #2)
+
+> Increment 2 of the F0 sweep: a **bounded** source-level build-readiness check (no dep installs,
+> no server starts — those are increment 3). Confirms the dormant repos are *healthy-dormant*, not
+> broken. Verified with `python -m compileall` (source syntax) + `docker compose config -q`.
+
+| Repo | Source compile | venv | Container / manifest | Read |
+|---|---|---|---|---|
+| **liulian-api** | ✅ 14 files, 0 syntax errors | dir present but **DEAD** (`.venv/bin/python` → NTFS reparse junction) | `docker-compose.dev.yml` **validates** | source-healthy; venv must be rebuilt off-mount before it serves |
+| **liulian-agent** | ✅ 85 files, 0 syntax errors | dir present but **DEAD** (same NTFS reparse junction) | — | source-healthy; venv must be rebuilt off-mount |
+| **liulian-ingest** | ✅ 91 files, 0 syntax errors | no | — | source-healthy; needs `uv sync` before a runtime smoke |
+| **liulian-ops** | ✅ 26 files, 0 syntax errors | no | helm + CLI | source-healthy; needs deps to smoke the CLI |
+| **liulian-dev-env** | n/a (shell/docker) | n/a | `docker-compose.dev.yml` **validates** | the F4 container-deploy seed is structurally valid |
+| **liulian-design-system** | n/a (TS/JS) | n/a | `package.json` (build+dev), **no committed lockfile** | reproducibility gap — pin a lockfile before W0-04 |
+
+**Read:** all four python repos **compile cleanly at the source level** (0 syntax errors) — genuinely
+*dormant-but-healthy*, not rotted. Both `docker-compose.dev.yml` files (`api`, `dev-env`) **validate**,
+confirming the F4 reproducible-deploy seed is sound. Two gaps: `ingest`/`ops` have no local venv (need
+`uv sync` before a runtime smoke), and `design-system` ships build/dev scripts but **no committed
+lockfile** (close before W0-04 token single-source). **Increment 3 — runtime serve, partial (api):** attempted to boot `liulian-api` (`uvicorn`) and hit
+the blocker — **both `liulian-api` and `liulian-agent` venvs are NTFS-dead**: `.venv/bin/python` is
+`unsupported reparse tag 0xa000000c`, the **same Windows-reparse-junction class** that broke
+`liulian-web`'s `node_modules` in W0-01. So "venv present" ≠ runnable. **New card → `F0-venv-rehydrate`:**
+recreate the dormant-repo venvs off the NTFS mount (W0-01 pattern — `uv venv` on an ext4 store), noting
+`api`'s heavy `liulian @ git+…` dep (prefer the local editable `liulian-python` over a GitHub clone of
+torch). Until then the runtime smoke (`uvicorn` / `docker compose up`) is blocked **on the venv, not the
+code** (source compiles clean; compose validates). Verified: `readlink .venv/bin/python` on `api` +
+`agent` both return the dead reparse tag.
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 

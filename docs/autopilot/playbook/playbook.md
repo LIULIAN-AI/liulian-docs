@@ -1,6 +1,6 @@
 ---
 autopilot_doc: playbook
-version: 0.3.0
+version: 0.3.1
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -18,3 +18,4 @@ updated: 2026-06-27
 | `--resume` of a giant session times out | huge transcript replay > 240 s | autopilot uses a FRESH `claude -p` seeded from these plan docs, never `--resume`. |
 | New Playwright spec added to a shared `testDir` silently breaks `playwright test` | the default config has `testDir: './e2e'` with no `testMatch`, so ANY `e2e/*.spec.ts` is auto-discovered — a visual-regression spec with its own snapshot path then fails on "missing snapshots" under the main config | Give the special suite its own config AND add `testIgnore: ['**/<spec>.spec.ts']` to the main config. Verify with `playwright test --list`. (W0-02, found by second-pass review 2026-06-27.) |
 | Playwright visual baselines fail on another machine | font anti-aliasing differs per OS; a flat `snapshotPathTemplate` compares cross-platform | platform-scope the template: `snapshotPathTemplate: 'verify/baseline/{platform}/{arg}{ext}'`, re-baseline per platform. Also note CDN-font pages over `file://` are network-dependent (self-host fonts to remove it). |
+| `.venv/bin/python` → `unsupported reparse tag 0xa000000c`; `uvicorn`/`python` "No such file or directory" despite a present `.venv` | NTFS/fuseblk mount; a uv/virtualenv created on another OS leaves the interpreter symlink as a dead Windows reparse junction — **same class as the W0-01 `node_modules` issue**, but for Python venvs | **Found 2026-06-27 (run #2): `api` + `agent` both dead.** Never trust a present `.venv` on this mount — `readlink .venv/bin/python`; a reparse-tag target = dead. Rebuild off-mount: `uv venv --python 3.12 ~/.cache/<repo>/venv` then `UV_PROJECT_ENVIRONMENT=~/.cache/<repo>/venv uv sync` (or `uv pip install -e .`). For `liulian-api`, its `liulian @ git+…` dep pulls torch — point it at the local editable `liulian-python` to avoid a heavy GitHub clone. Card: `F0-venv-rehydrate`. (Not yet executed — recorded as the runtime-serve blocker.) |
