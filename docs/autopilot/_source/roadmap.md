@@ -1,3 +1,9 @@
+---
+autopilot_doc: plan
+version: 0.1.0
+created: 2026-06-27
+updated: 2026-06-27
+---
 # LIULIAN federation — master roadmap (autopilot _source)
 
 > Single source of truth for the autopilot scope: **all 10 repos except `liulian-python`**.
@@ -31,6 +37,32 @@
   touched 2026-05-21. → F0 must **assess what's actually in each** before planning real work;
   treat them as foundation-stage, not polish-stage.
 - Branches: `mobile` + `design-system` share `feat/native-mobile-foundation-2026-05-14`.
+
+## F0 health sweep — inventory pass (2026-06-27, run #1)
+
+> Increment 1 of the F0 per-repo health sweep: a read-only **inventory** of the 8 dormant
+> repos (stack, build manifest, CI, size, last activity). The deeper **build/serve smoke-test**
+> per repo is increment 2. All 8 were last touched on **2026-06-12** by the single
+> "link federation task ledger" commit (`ai-org-profile`: 2026-05-21) — confirming the
+> foundation-stage assessment.
+
+| Repo | Stack (confirmed manifest) | Tracked files | CI workflows | Entry / build surface | Next assess step |
+|---|---|---|---|---|---|
+| **liulian-agent** | Python · `pyproject.toml` | 130 | **4** | FastAPI + SSE gateway | most-built dormant repo; smoke-test `uvicorn` + the SSE contract F2 needs |
+| **liulian-ingest** | Python · `pyproject.toml` | 102 | 0 | crawlers + manifests (425-line README) | smoke-test a crawler dry-run; add CI |
+| **liulian-mobile** | tri-native · `android/**/build.gradle.kts` + `ios/LiulianUI/Package.swift` (+ ArkTS) | 95 | 2 | gradle / SwiftPM | check the 2 CI workflows pass; tokens→codegen path |
+| **liulian-ops** | Python · `pyproject.toml` | 39 | 0 | deploy CLI (click) + helm | smoke-test the CLI `--help`; map to F4 |
+| **liulian-design-system** | TS/JS · `package.json` | 32 | 0 | tokens + reference designs | the W0-04 token single-source anchor |
+| **liulian-api** | Python · `pyproject.toml` + `docker-compose.dev.yml` | 19 | 0 | FastAPI read-model | smoke-test `docker compose up`; OpenAPI surface for F3 |
+| **liulian-dev-env** | shell · `Dockerfile` + `docker-compose.dev.yml` | 15 | 0 | local 3-tier stack | reuse for the F4 container deploy (off the NTFS mount) |
+| **liulian-ai-org-profile** | md only (no build manifest) | 6 | 0 | GitHub org landing | keep in sync; no build needed |
+
+**Read of the inventory:** `agent` and `ingest` carry the most real implementation; `agent`
+already has CI (4 workflows) and is the F2 dependency. CI coverage is thin overall (only
+`agent` + `mobile` have any) — a federation CI pass is worth a dedicated card. `dev-env` +
+`api` both ship `docker-compose.dev.yml`, the natural seed for the F4 reproducible container
+deploy that also gets the web app off the NTFS mount. No `liulian-python` inspection was done
+(read-only; out of scope for this pass).
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
