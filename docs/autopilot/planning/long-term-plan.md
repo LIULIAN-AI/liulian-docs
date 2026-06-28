@@ -86,9 +86,11 @@ legal terms on its own.
    **api · agent · ops all run** (off-mount `dev-api.sh` / `dev-agent.sh` + `neoctl --help`);
    **ingest packaging FIXED** (`65a3916`, src→flat) so it installs, but import is blocked on missing
    config → card **`F0-ingest-packaging`**. Remaining F0: **W0-03** CI sweep · **W0-04** token single-source.
-5. **api→engine wiring** *(top strategic, from C-bootstrap)* · make `liulian-api` call `liulian.pipeline`
-   / read real manifests instead of stubs — flips the ◐ partial rows toward ✅. Torch-free first step:
-   `/datasets` from the real `liulian-python` manifests. F1/F3, api-side.
+5. **api→engine wiring** *(top strategic, from C-bootstrap)* `W0-05-api-engine` · make `liulian-api`
+   call the real engine — flips the ◐ rows toward ✅. **Revised (run #3 F1-prep):** needs the engine
+   venv (torch; `dev-api.sh LIULIAN_API_WITH_ENGINE=1`), **not** a torch-free shortcut (only 1 manifest
+   YAML exists; the dataset catalog is code-level `data_factory`). First target: the `/models` registry
+   or a predict-from-checkpoint `/forecasts` path. F1, api-side.
 6. **W0-03** CI/health audit · **W0-02 incr. 2** (4 in-SPA popups) · minor cards (`neoctl-rebrand`,
    `ingest-gitignore`); then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 

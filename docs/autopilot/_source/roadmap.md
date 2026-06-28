@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 0.3.1
+version: 0.3.2
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -138,6 +138,24 @@ dev launcher. F0's "confirm each repo builds/serves" is substantially complete. 
 existing pipelines are green on `main`; the work is **absent coverage**. Now that `api`/`agent`
 build+run and `ingest` installs, a minimal CI card **`W0-03-add-ci`** (lint `ruff` + import/build
 smoke + the off-mount dev launchers) is high-leverage, prioritising `api` · `agent` · `ingest`.
+
+## F1-prep — api→engine wiring assessment (2026-06-28, run #3)
+
+> Grounded read of `liulian-api` + `liulian-python` to scope the matrix's #1 lever (flip the ◐ rows).
+> **Correction to the run-#2 plan:** a "torch-free `/datasets` from manifests" first step is
+> **low-value** — `liulian-python/manifests/` has only **one** YAML (`swissriver_v1.yaml`); the full
+> dataset catalog lives in the `data_factory` **registry (code)**, which needs importing `liulian`
+> (→ torch). So most api→engine wiring (datasets catalog, forecast inference, models) is **gated on
+> the engine venv** (torch), not free.
+
+**Already there (reusable):** `liulian_api/data/swiss_river.py:_resolve_data_dir()` already probes the
+**sibling** `../liulian-python/dataset/swiss_river/` (+ `LIULIAN_SWISS_RIVER_DIR` env) and serves real
+CSV — the proven pattern for the api reaching engine data without importing the package.
+`dev-api.sh LIULIAN_API_WITH_ENGINE=1` installs the engine (editable `liulian-python`, pulls torch).
+
+**Recommended first wiring target (revised):** not `/datasets`, but **`/models`** (enumerate the real
+adapter registry) **or** a **predict-from-checkpoint** `/forecasts` path — both need the engine venv,
+so pick one with a checkpoint already on disk to avoid a training run. Sequenced as F1 (`W0-05-api-engine`).
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
