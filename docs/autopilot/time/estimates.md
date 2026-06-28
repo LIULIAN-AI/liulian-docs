@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.2
+version: 0.2.3
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -31,11 +31,15 @@ runs produce data.
 | 2026-06-27 | W0-01 fix dev path | 3.5 | 7 | ~25 min | 0 | **2.0×** — NTFS symlink false-start (~1.5 rds) + slow fuseblk install/boot. Snapshot: [`estimate-2026-06-27.md`](estimate-2026-06-27.md) |
 | 2026-06-27 | W0-02 visual-regression (incr. 1) | 4.2 | 5 | ~10 min | 0 | **1.19×** — smooth; +1 round for `playwright install chromium`. 6 demo surfaces; popups deferred. |
 | 2026-06-27 | C-bootstrap (coverage matrix) | 4 | 5 | ~15 min | 0 | **1.25×** — 3 parallel `Explore` passes (api/python/web) + synthesis + 15-row matrix + INTERVENTION log. Cost is breadth (3 repos), not depth. |
+| 2026-06-28 | agent rehydrate + `dev-agent.sh` | 5 | 3 | ~6 min | 0 | **0.6×** — the proven api pattern made it fast (off-mount venv + light deps + boot). `dev-env-fix`. |
+| 2026-06-28 | ops CLI smoke | 1 | 1 | ~2 min | 0 | 1.0× — `neoctl --help` trivial after the editable install. |
+| 2026-06-28 | ingest packaging fix | 4 | 6 | ~12 min | 0 | **1.5×** — real debugging (src-layout mismatch → traced to missing config); fix verified by reinstall + import. `build-fix`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
 | Category | Coefficient | n | Apply |
 |---|---|---|---|
-| `dev-env-fix` | **2.0** | 1 | ×2 seed estimates for tooling/dev-env repair cards until n≥3 narrows it |
+| `dev-env-fix` | **~1.3** | 2 | spans 0.6× (off-mount rehydrate, smooth) to 2.0× (NTFS install-loop); use ~1.3 until n≥3 |
 | `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |
 | `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |
+| `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |

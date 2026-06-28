@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.3
+version: 1.0.4
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -26,7 +26,7 @@ surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightl
 
 | Phase | Goal (definition of done) | Effort O·M·P → **tE** | Maps to | Status |
 |---|---|---|---|---|
-| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅); visual-regression harness (W0-02 ✅ incr.1); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 ✅, W0-02·1 ✅, repo health sweep incr. 1–3 ✅; next: W0-03 CI + `F0-venv-rehydrate`/W0-04) |
+| **F0 · Assess + unblock** | `pnpm dev` boots (W0-01 ✅); visual-regression harness (W0-02 ✅ incr.1); per-repo health sweep (8 dormant repos); design-token single source. | 4·6·10 → **~6 runs** | M1/M2 | **in progress** (W0-01 ✅, W0-02·1 ✅, repo sweep incr. 1–4 ✅: api/agent/ops run, ingest build fixed; next: W0-03 CI · W0-04) |
 | **F1 · Web flagship to spec** | Close `/forecast` R5/R8 gaps (SpecDrawer, real ChartPicker swap, counterfactual overlay, live `#corr`, save/load, per-cell re-derive, real inference) + Data/Visualize surfaces (import, schema editor, graft, Easel). | 12·16·24 → **~17 runs** | M2 | todo |
 | **F2 · Agent fused-mode** | F1–F6 on real surfaces (anchored bubbles, prefetch, reasoning footnotes, reversible diffs, shared-cursor, ghost-panel) + the `liulian-agent` SSE contract they need. | 8·11·18 → **~12 runs** | M2/M5 | todo (⚠ agent) |
 | **F3 · Public & science surfaces** | Forecast outlook (ecological thresholds 18/21/25 °C), station map + topology, public reports `/r/{slug}`, save & share + the `liulian-api` endpoints they need. | 8·11·16 → **~11 runs** | M2/M3 | todo (⚠ api) |
@@ -82,13 +82,15 @@ legal terms on its own.
    [`coverage/capability-coverage.md`](../coverage/capability-coverage.md) bootstrapped from a real
    3-repo read (15 rows: ✅1·◐9·✗3·⛔2). **2 INTERVENTION rows** logged (Q05–Q95 intervals + conformal
    — both unimplemented in `liulian-python`). Re-audit each run a surface ships.
-4. **F0-assess** · ✅ incr. 1 (inventory) + incr. 2 (build-readiness — 4 python repos source-compile
-   clean, 2 compose configs validate) + incr. 3-partial **DONE 2026-06-27 (run #2)**. **New blocker
-   card → `F0-venv-rehydrate`**: `api`/`agent` venvs are NTFS-dead (rebuild off-mount, W0-01 pattern).
-   Remaining: CI sweep (**W0-03**) + the runtime serve after venv rehydrate.
-5. **api→engine wiring** *(new, from C-bootstrap)* · make `liulian-api` call `liulian.pipeline`
-   instead of stubs — flips the ◐ partial rows (forecasts/experiments/models) toward ✅. F1/F3, api-side.
-6. **W0-02 incr. 2** · the 4 in-SPA popups; then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
+4. **F0-assess** · ✅ incr. 1–4 **DONE** (inventory · build-readiness · runtime serve, run #2+#3).
+   **api · agent · ops all run** (off-mount `dev-api.sh` / `dev-agent.sh` + `neoctl --help`);
+   **ingest packaging FIXED** (`65a3916`, src→flat) so it installs, but import is blocked on missing
+   config → card **`F0-ingest-packaging`**. Remaining F0: **W0-03** CI sweep · **W0-04** token single-source.
+5. **api→engine wiring** *(top strategic, from C-bootstrap)* · make `liulian-api` call `liulian.pipeline`
+   / read real manifests instead of stubs — flips the ◐ partial rows toward ✅. Torch-free first step:
+   `/datasets` from the real `liulian-python` manifests. F1/F3, api-side.
+6. **W0-03** CI/health audit · **W0-02 incr. 2** (4 in-SPA popups) · minor cards (`neoctl-rebrand`,
+   `ingest-gitignore`); then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 
 ## Change log
 
@@ -100,3 +102,4 @@ legal terms on its own.
 | 2026-06-24 | **APPROVED** | User approved the expanded F0–F7 + track C plan. Locked as the baseline the daily run advances. First autonomous run armed for **03:00 → W0-01**. |
 | 2026-06-27 | run #1 (W0-01 + W0-02·1) | First autonomous run, **two units**. **W0-01 done** (NTFS dev path repaired via `scripts/dev-linux.sh`; `/forecast` HTTP 200, screenshot verified). **W0-02 incr. 1 done** (visual-regression harness, 6 demo surfaces baselined; injected-probe test confirms it catches regressions). Back-filled stamps on all 4 plan-root docs. Calibration: `dev-env-fix` **2.0**, `scaffold-test` **1.19**. Time snapshot: `time/estimate-2026-06-27.md`. F0 ~2/6 units in. Version 1.0.1 → 1.0.2. |
 | 2026-06-27 | run #2 (C-bootstrap) | Reconfigured autopilot to the in-session-cron model first (old headless-PATH bug retired), then ran **track C**: **python→web coverage matrix bootstrapped** from a real read-only 3-repo sweep (`api` 24 endpoints/~3 real/**no engine wiring** · `python` 17 models + stable entry point · `web` consumes the real api routes). **15 rows verified** (✅1·◐9·✗3·⛔2). **2 INTERVENTION rows surfaced** (Q05–Q95 prediction intervals + conformal — unimplemented in read-only `liulian-python`; **not executed**). Key finding: pipe is wired but api is ~95% stub → most rows need **api→engine wiring (no python change)**. Version 1.0.2 → 1.0.3. |
+| 2026-06-28 | run #3 (F0 runtime serve) | First **cron-driven** autonomous run (in-session cron `2aed628e`) — proves the new model end-to-end. F0 breadth: **`F0-venv-rehydrate` for `liulian-agent`** (off-mount, `scripts/dev-agent.sh`; boots, `/health` 200, 5 routes incl. `POST /agent/chat` SSE — `e9325ff`). Then smoke-tested **`ops`** (`neoctl --help` runs cleanly) and **`ingest`** — found + **FIXED a build-blocking packaging bug** (`pyproject` declared a non-existent `src/` layout; `65a3916` src→flat) so it installs now; import still blocked on the **missing** `crawler/config/sources.yaml` → card `F0-ingest-packaging`. **3/4 python repos run**; ingest went un-installable → installable. New cards: `F0-ingest-packaging`, `neoctl-rebrand`, `ingest-gitignore`. Version 1.0.3 → 1.0.4. |

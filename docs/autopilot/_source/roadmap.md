@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 0.2.0
+version: 0.3.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -102,6 +102,25 @@ is live** (serving stub data, as the matrix records). The reproducible helper
 **`liulian-api/scripts/dev-api.sh`** (W0-01 pattern, idempotent) is **committed** (`0b38739`, local,
 on `feat/api-dev-venv-rehydrate-2026-06-27`) — verified to boot the api. `agent` venv still pending
 the same off-mount rehydrate.
+
+## F0 health sweep — runtime serve pass (2026-06-28, run #3)
+
+> Increment 4: the actual runtime serve for the remaining keystone + dormant python repos, via the
+> proven off-mount `F0-venv-rehydrate` pattern. Result: **agent + ops + api all run; ingest had a
+> real build bug (now fixed) + a config gap (carded).**
+
+| Repo | Runtime result | Evidence |
+|---|---|---|
+| **liulian-api** | ✅ boots (run #2) | 19 routes, all web-consumed endpoints HTTP 200; `scripts/dev-api.sh` |
+| **liulian-agent** | ✅ boots | `/health` + `/` HTTP 200; 5 routes incl. `POST /agent/chat` SSE; `scripts/dev-agent.sh` (`e9325ff`) |
+| **liulian-ops** | ✅ CLI runs | `neoctl --help` → `deploy` / `doctor` (console-script name un-rebranded → card) |
+| **liulian-ingest** | ◐ builds now, import blocked | packaging bug FIXED (`65a3916`: src→flat layout) → `uv pip install -e` works; `app=create_app()` at import eagerly loads the **missing** `crawler/config/sources.yaml` → card `F0-ingest-packaging` |
+
+**Read:** of the 4 buildable python repos, **3 run** (api, agent, ops) and the 4th (ingest) went from
+*un-installable* to *installable* this run — its remaining blocker is missing config **data**, not
+code. All three serving keystones (api, agent, + the web from W0-01) now have a reproducible off-mount
+dev launcher. F0's "confirm each repo builds/serves" is substantially complete. New cards:
+`F0-ingest-packaging`, `neoctl-rebrand`, `ingest-gitignore`. Engine (`liulian-python`) untouched.
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
