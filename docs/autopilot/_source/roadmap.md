@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 0.3.0
+version: 0.3.1
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -121,6 +121,23 @@ the same off-mount rehydrate.
 code. All three serving keystones (api, agent, + the web from W0-01) now have a reproducible off-mount
 dev launcher. F0's "confirm each repo builds/serves" is substantially complete. New cards:
 `F0-ingest-packaging`, `neoctl-rebrand`, `ingest-gitignore`. Engine (`liulian-python`) untouched.
+
+## F0 — CI / health audit (W0-03, 2026-06-28, run #3)
+
+> Read-only audit of federation CI via `gh`. **CI exists on only 3/10 repos**; those 3 are green on
+> `main`; **7 repos have none** — including `api` + `ingest` (which now build/run after run #2/#3).
+
+| Repo | Workflows | Latest `main` status | Note |
+|---|---|---|---|
+| **liulian-web** | 5 | ✅ success (Code Scanning, 2026-06-22) | active; recent runs are mostly scheduled CodeQL |
+| **liulian-agent** | 4 | ✅ success (Agent CI + CodeQL, 2026-06-12) | active |
+| **liulian-mobile** | 2 | ✅ success on `main` (2026-05-15) | dormant; had iOS-snapshot failures on the dev branch |
+| api · docs · design-system · dev-env · ops · ingest · ai-org-profile | **0** | — | **no CI** |
+
+**Read:** CI coverage is the federation's biggest gap (7/10 repos uncovered). No red to fix — the 3
+existing pipelines are green on `main`; the work is **absent coverage**. Now that `api`/`agent`
+build+run and `ingest` installs, a minimal CI card **`W0-03-add-ci`** (lint `ruff` + import/build
+smoke + the off-mount dev launchers) is high-leverage, prioritising `api` · `agent` · `ingest`.
 
 ## Competitive context (web scan, 2026-06-24) — positioning, not features
 
