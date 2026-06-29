@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.4
+version: 1.0.5
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -86,11 +86,11 @@ legal terms on its own.
    **api · agent · ops all run** (off-mount `dev-api.sh` / `dev-agent.sh` + `neoctl --help`);
    **ingest packaging FIXED** (`65a3916`, src→flat) so it installs, but import is blocked on missing
    config → card **`F0-ingest-packaging`**. Remaining F0: **W0-03** CI sweep · **W0-04** token single-source.
-5. **api→engine wiring** *(top strategic, from C-bootstrap)* `W0-05-api-engine` · make `liulian-api`
-   call the real engine — flips the ◐ rows toward ✅. **Revised (run #3 F1-prep):** needs the engine
-   venv (torch; `dev-api.sh LIULIAN_API_WITH_ENGINE=1`), **not** a torch-free shortcut (only 1 manifest
-   YAML exists; the dataset catalog is code-level `data_factory`). First target: the `/models` registry
-   or a predict-from-checkpoint `/forecasts` path. F1, api-side.
+5. **api→engine wiring** *(top strategic)* `W0-05-api-engine` · make `liulian-api` serve real engine
+   data. **`/models` DONE (run #4, `b12fbb6`):** auto-derived from the engine source, torch-free, fixed
+   2 unloadable ids. **Next, same torch-free pattern:** `/datasets` from the real `data_factory`
+   registry, then a web model picker so the real `/models` actually shows. Real forecast inference still
+   needs the torch engine venv (`dev-api.sh LIULIAN_API_WITH_ENGINE=1`) — a heavier separate unit. F1, api-side.
 6. **W0-03** CI/health audit · **W0-02 incr. 2** (4 in-SPA popups) · minor cards (`neoctl-rebrand`,
    `ingest-gitignore`); then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 
@@ -105,3 +105,4 @@ legal terms on its own.
 | 2026-06-27 | run #1 (W0-01 + W0-02·1) | First autonomous run, **two units**. **W0-01 done** (NTFS dev path repaired via `scripts/dev-linux.sh`; `/forecast` HTTP 200, screenshot verified). **W0-02 incr. 1 done** (visual-regression harness, 6 demo surfaces baselined; injected-probe test confirms it catches regressions). Back-filled stamps on all 4 plan-root docs. Calibration: `dev-env-fix` **2.0**, `scaffold-test` **1.19**. Time snapshot: `time/estimate-2026-06-27.md`. F0 ~2/6 units in. Version 1.0.1 → 1.0.2. |
 | 2026-06-27 | run #2 (C-bootstrap) | Reconfigured autopilot to the in-session-cron model first (old headless-PATH bug retired), then ran **track C**: **python→web coverage matrix bootstrapped** from a real read-only 3-repo sweep (`api` 24 endpoints/~3 real/**no engine wiring** · `python` 17 models + stable entry point · `web` consumes the real api routes). **15 rows verified** (✅1·◐9·✗3·⛔2). **2 INTERVENTION rows surfaced** (Q05–Q95 prediction intervals + conformal — unimplemented in read-only `liulian-python`; **not executed**). Key finding: pipe is wired but api is ~95% stub → most rows need **api→engine wiring (no python change)**. Version 1.0.2 → 1.0.3. |
 | 2026-06-28 | run #3 (F0 runtime serve) | First **cron-driven** autonomous run (in-session cron `2aed628e`) — proves the new model end-to-end. F0 breadth: **`F0-venv-rehydrate` for `liulian-agent`** (off-mount, `scripts/dev-agent.sh`; boots, `/health` 200, 5 routes incl. `POST /agent/chat` SSE — `e9325ff`). Then smoke-tested **`ops`** (`neoctl --help` runs cleanly) and **`ingest`** — found + **FIXED a build-blocking packaging bug** (`pyproject` declared a non-existent `src/` layout; `65a3916` src→flat) so it installs now; import still blocked on the **missing** `crawler/config/sources.yaml` → card `F0-ingest-packaging`. **3/4 python repos run**; ingest went un-installable → installable. New cards: `F0-ingest-packaging`, `neoctl-rebrand`, `ingest-gitignore`. Version 1.0.3 → 1.0.4. |
+| 2026-06-29 | run #4 (api→engine: `/models`) | **First real api→engine wiring.** `liulian-api` `GET /models` now **auto-derives the real engine adapter set** from the `liulian-python` source — torch-free: it lists `liulian/models/torch/`, which is exactly the set of names `build_model` can import — via a new `data/model_registry.py` plus the existing sibling-checkout probe. This replaces a hand-maintained stub that carried **2 ids the engine could never load** (`ns_transformer` → `nonstationary_transformer`, `mamba` → `mamba_model`; both now resolve, old names 404). Implements the endpoint's own "Day 2" TODO and falls back to the stub if the engine source is absent. Coverage-matrix row 2's api side is now engine-real. Commit `b12fbb6` (`liulian-api`). The daily-run doc carries the Swagger test-links + a `/models` screenshot, per the new `design-artifacts` rule. Version 1.0.4 → 1.0.5. |

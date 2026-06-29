@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.2.0
+version: 0.3.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -47,7 +47,7 @@ updated: 2026-06-27
 | # | python capability (read-only engine) | liulian-api endpoint | web surface | status | path to green |
 |---|---|---|---|---|---|
 | 1 | Forecast inference (17 torch models: LSTM · PatchTST · DLinear · AutoFormer · iTransformer · …; via `run_experiment` / `Experiment.run`) | `GET /forecasts`, `/forecasts/{id}` (stub: synthetic fan / CSV) | `/forecast` fan chart + multi-model overlay; `/studio/inference` | ◐ partial | api: call `liulian.pipeline` instead of `_synth_fan()` |
-| 2 | Model catalog / registry (the 17 models) | `GET /models`, `/models/{id}` (stub `_CATALOG`) | fetched by web, not yet rendered | ◐ partial | api: derive catalog from the real model registry; web: model picker |
+| 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — **api side now REAL**: auto-derived from the engine source (run #4, `b12fbb6`); fixed 2 unloadable stub ids | fetched by web, not yet rendered | ◐ partial *(**api ✅**)* | api done; remaining: a model picker on the web `/studio` surface |
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
 | 5 | Datasets — catalog (registry: swiss-river ×3 · ETT ×4 · traffic · electricity · PEMS · M4 · …) | `GET /datasets`, `/{id}`, `/{id}/preview` (stub catalog of 5) | `/studio/data` list | ◐ partial | api: build catalog from `data_factory` registry |
@@ -63,9 +63,10 @@ updated: 2026-06-27
 | 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
 **Tally (15 capability rows):** ✅ 1 · ◐ partial 9 · ✗ gap 3 · ⛔ needs-py 2.
-**Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15) — but only
-row 6 is engine-real. **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/
-agent work). **Python-change path:** rows 3,4 only.
+**Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15). **Engine-real
+api data:** row 6 (fully) and **row 2's api side** (the `/models` registry, since run #4 2026-06-29).
+**No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/agent work). **Python-change
+path:** rows 3,4 only.
 
 ## INTERVENTION log (engine-blocked rows — handed to the user, never executed)
 
