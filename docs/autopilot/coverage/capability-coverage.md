@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.3.0
+version: 0.4.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -50,7 +50,7 @@ updated: 2026-06-27
 | 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — **api side now REAL**: auto-derived from the engine source (run #4, `b12fbb6`); fixed 2 unloadable stub ids | fetched by web, not yet rendered | ◐ partial *(**api ✅**)* | api done; remaining: a model picker on the web `/studio` surface |
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
-| 5 | Datasets — catalog (registry: swiss-river ×3 · ETT ×4 · traffic · electricity · PEMS · M4 · …) | `GET /datasets`, `/{id}`, `/{id}/preview` (stub catalog of 5) | `/studio/data` list | ◐ partial | api: build catalog from `data_factory` registry |
+| 5 | Datasets — catalog (registry: swiss-river · ETT ×4 · traffic · electricity · PEMS ×4 · M4 · …) | `GET /datasets` — **api side now REAL**: lists the engine's `DATASET_REGISTRY` (18 datasets, run #5, `81ee0ed`); registry datasets carry null metadata until loaded | `/studio/data` list | ◐ partial *(**api ✅**)* | api done; remaining: real per-dataset metadata + web tolerating null dims |
 | 6 | Datasets — stations + history (swiss-river-1990, real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**) | `/forecast` stations table + 60-day data table | ✅ covered *(swiss-river-1990 only)* | extend the real loader to the other registry datasets |
 | 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | — (not on experiment config) | — (no train-config UI) | ✗ gap | api: experiment-create accepts `identifier_mode`; web: expose in train UI |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | — (experiments are stub) | — (no task-config UI) | ✗ gap | api: task config on experiment; web: surface it |
@@ -64,7 +64,7 @@ updated: 2026-06-27
 
 **Tally (15 capability rows):** ✅ 1 · ◐ partial 9 · ✗ gap 3 · ⛔ needs-py 2.
 **Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15). **Engine-real
-api data:** row 6 (fully) and **row 2's api side** (the `/models` registry, since run #4 2026-06-29).
+api data:** row 6 (fully), plus the api side of **row 2** (`/models`, run #4) and **row 5** (`/datasets` registry, run #5).
 **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/agent work). **Python-change
 path:** rows 3,4 only.
 

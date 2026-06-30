@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.4
+version: 0.2.5
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -35,6 +35,7 @@ runs produce data.
 | 2026-06-28 | ops CLI smoke | 1 | 1 | ~2 min | 0 | 1.0× — `neoctl --help` trivial after the editable install. |
 | 2026-06-28 | ingest packaging fix | 4 | 6 | ~12 min | 0 | **1.5×** — real debugging (src-layout mismatch → traced to missing config); fix verified by reinstall + import. `build-fix`. |
 | 2026-06-29 | api→engine `/models` wiring | 5 | 7 | ~14 min | 0 | **1.4×** — the wiring itself is small, but tracing the engine's authoritative model-name contract (`build_model`'s dynamic import) + the before/after + the mandatory API screenshot added rounds. `api-wiring`. |
+| 2026-06-30 | api→engine `/datasets` wiring | 4 | 6 | ~13 min | 0 | **1.5×** — the wiring was fast (reused the `/models` template), but a ~2-round detour discovering the web model picker was port-blocked, plus the screenshot, added cost. `api-wiring`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -44,4 +45,4 @@ runs produce data.
 | `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |
 | `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |
 | `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |
-| `api-wiring` | **1.4** | 1 | ~×1.4 for api→engine endpoint wiring (contract-tracing + before/after + the mandatory API screenshot) until n≥3 |
+| `api-wiring` | **~1.45** | 2 | api→engine endpoint wiring (1.4–1.5× across `/models`, `/datasets`); the mandatory screenshot + contract-tracing / detours dominate the overhead |
