@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.4.0
+version: 0.5.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -47,7 +47,7 @@ updated: 2026-06-27
 | # | python capability (read-only engine) | liulian-api endpoint | web surface | status | path to green |
 |---|---|---|---|---|---|
 | 1 | Forecast inference (17 torch models: LSTM · PatchTST · DLinear · AutoFormer · iTransformer · …; via `run_experiment` / `Experiment.run`) | `GET /forecasts`, `/forecasts/{id}` (stub: synthetic fan / CSV) | `/forecast` fan chart + multi-model overlay; `/studio/inference` | ◐ partial | api: call `liulian.pipeline` instead of `_synth_fan()` |
-| 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — **api side now REAL**: auto-derived from the engine source (run #4, `b12fbb6`); fixed 2 unloadable stub ids | fetched by web, not yet rendered | ◐ partial *(**api ✅**)* | api done; remaining: a model picker on the web `/studio` surface |
+| 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — real, auto-derived from the engine source (run #4, `b12fbb6`) | **`/studio/models` renders it live** (run #6, `92822ee`) | ✅ **covered** | end-to-end real: engine → api → web (0 console errors) |
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
 | 5 | Datasets — catalog (registry: swiss-river · ETT ×4 · traffic · electricity · PEMS ×4 · M4 · …) | `GET /datasets` — **api side now REAL**: lists the engine's `DATASET_REGISTRY` (18 datasets, run #5, `81ee0ed`); registry datasets carry null metadata until loaded | `/studio/data` list | ◐ partial *(**api ✅**)* | api done; remaining: real per-dataset metadata + web tolerating null dims |
@@ -62,7 +62,8 @@ updated: 2026-06-27
 | 14 | Reports / BI canvas save-load *(product/api feature — not python)* | `/reports` CRUD (stub in-memory) | `/studio/insight` list | ◐ partial | api: DB persistence — **no python needed** |
 | 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
-**Tally (15 capability rows):** ✅ 1 · ◐ partial 9 · ✗ gap 3 · ⛔ needs-py 2.
+**Tally (15 capability rows):** ✅ 2 · ◐ partial 8 · ✗ gap 3 · ⛔ needs-py 2. (Row 2 went fully green
+end-to-end in run #6 — the first capability real from the engine to a rendered web page.)
 **Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15). **Engine-real
 api data:** row 6 (fully), plus the api side of **row 2** (`/models`, run #4) and **row 5** (`/datasets` registry, run #5).
 **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/agent work). **Python-change

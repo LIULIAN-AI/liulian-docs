@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.6
+version: 1.0.7
 created: 2026-06-24
 updated: 2026-06-27
 ---
@@ -86,12 +86,12 @@ legal terms on its own.
    **api · agent · ops all run** (off-mount `dev-api.sh` / `dev-agent.sh` + `neoctl --help`);
    **ingest packaging FIXED** (`65a3916`, src→flat) so it installs, but import is blocked on missing
    config → card **`F0-ingest-packaging`**. Remaining F0: **W0-03** CI sweep · **W0-04** token single-source.
-5. **api→engine wiring** *(top strategic)* `W0-05-api-engine` · make `liulian-api` serve real engine
-   data. **`/models` DONE (run #4, `b12fbb6`)** and **`/datasets` DONE (run #5, `81ee0ed`)** — both
-   auto-derived torch-free from the engine source, with tests. **Next:** a web model picker so the real
-   `/models` shows end-to-end (card `W0-07-web-model-picker`, blocked tonight by the user's running
-   `:3000`/`:8000` servers); real per-dataset metadata (`W0-06-datasets-meta`); real forecast inference
-   still needs the torch engine venv (`dev-api.sh LIULIAN_API_WITH_ENGINE=1`). F1, api-side.
+5. **api→engine wiring + web surfacing** *(top strategic)* · **`/models` (run #4) + `/datasets` (run #5)
+   real on the api**, and **`/studio/models` renders `/models` live (run #6, `92822ee`)** — the first
+   fully-green end-to-end python→web capability (`W0-07` done, via an isolated `:3001`→`:8096` env to
+   dodge the user's occupied ports). **Next:** a `/studio/data` refresh to render the 18 real datasets
+   (reuse run #6's pattern); real per-dataset metadata (`W0-06`); real forecast inference still needs the
+   torch engine venv (`dev-api.sh LIULIAN_API_WITH_ENGINE=1`). F1.
 6. **W0-03** CI/health audit · **W0-02 incr. 2** (4 in-SPA popups) · minor cards (`neoctl-rebrand`,
    `ingest-gitignore`); then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 
@@ -108,3 +108,4 @@ legal terms on its own.
 | 2026-06-28 | run #3 (F0 runtime serve) | First **cron-driven** autonomous run (in-session cron `2aed628e`) — proves the new model end-to-end. F0 breadth: **`F0-venv-rehydrate` for `liulian-agent`** (off-mount, `scripts/dev-agent.sh`; boots, `/health` 200, 5 routes incl. `POST /agent/chat` SSE — `e9325ff`). Then smoke-tested **`ops`** (`neoctl --help` runs cleanly) and **`ingest`** — found + **FIXED a build-blocking packaging bug** (`pyproject` declared a non-existent `src/` layout; `65a3916` src→flat) so it installs now; import still blocked on the **missing** `crawler/config/sources.yaml` → card `F0-ingest-packaging`. **3/4 python repos run**; ingest went un-installable → installable. New cards: `F0-ingest-packaging`, `neoctl-rebrand`, `ingest-gitignore`. Version 1.0.3 → 1.0.4. |
 | 2026-06-29 | run #4 (api→engine: `/models`) | **First real api→engine wiring.** `liulian-api` `GET /models` now **auto-derives the real engine adapter set** from the `liulian-python` source — torch-free: it lists `liulian/models/torch/`, which is exactly the set of names `build_model` can import — via a new `data/model_registry.py` plus the existing sibling-checkout probe. This replaces a hand-maintained stub that carried **2 ids the engine could never load** (`ns_transformer` → `nonstationary_transformer`, `mamba` → `mamba_model`; both now resolve, old names 404). Implements the endpoint's own "Day 2" TODO and falls back to the stub if the engine source is absent. Coverage-matrix row 2's api side is now engine-real. Commit `b12fbb6` (`liulian-api`). The daily-run doc carries the Swagger test-links + a `/models` screenshot, per the new `design-artifacts` rule. Version 1.0.4 → 1.0.5. |
 | 2026-06-30 | run #5 (api→engine: `/datasets`) | Self-updated first (`2026-06-28.4 → 2026-06-29.2`; re-armed cron `1621e477`; new rule = markdown must render). **Second real api→engine wiring:** `GET /datasets` now lists the engine's real `DATASET_REGISTRY`, read torch-free via an `ast.parse` of `data_factory.py` — **5 stub → 18 datasets** (5 rich + 13 real registry, with honest null metadata instead of fabricated hashes), `DatasetCard` dims made optional, with a fallback + 3 tests (13/13 api tests pass). The intended **web model picker was blocked** by the user's running `:3000`/`:8000` servers (card `W0-07-web-model-picker`); pivoted to this api-only unit. Coverage row 5 api-side → engine-real. Commit `81ee0ed` (`liulian-api`); Swagger test-links + a `/datasets` screenshot in the daily-run doc. Version 1.0.5 → 1.0.6. |
+| 2026-07-01 | run #6 (web: `/studio/models`) | Self-update current. **First fully-green end-to-end python→web row.** A new `liulian-web` `/studio/models` server page renders the real `/models` catalog (run #4's engine-derived data) live in the studio table style, plus a nav tab. Worked around the two-run port block (the user's `:3000`/`:8000` are still occupied) by booting an **isolated** web `:3001` → api `:8096`; verified the real models render (PatchTST present, not the fallback) with **0 console errors**, screenshot in the daily-run doc. The user's servers were left untouched. Coverage-matrix row 2 → **✅ covered** (tally ✅ 2). Commit `92822ee` (`liulian-web`). Version 1.0.6 → 1.0.7. |
