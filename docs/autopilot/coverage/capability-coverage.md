@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.5.0
+version: 0.6.0
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -50,7 +50,7 @@ updated: 2026-06-27
 | 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — real, auto-derived from the engine source (run #4, `b12fbb6`) | **`/studio/models` renders it live** (run #6, `92822ee`) | ✅ **covered** | end-to-end real: engine → api → web (0 console errors) |
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
-| 5 | Datasets — catalog (registry: swiss-river · ETT ×4 · traffic · electricity · PEMS ×4 · M4 · …) | `GET /datasets` — **api side now REAL**: lists the engine's `DATASET_REGISTRY` (18 datasets, run #5, `81ee0ed`); registry datasets carry null metadata until loaded | `/studio/data` list | ◐ partial *(**api ✅**)* | api done; remaining: real per-dataset metadata + web tolerating null dims |
+| 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; per-dataset metadata still null pending load (`W0-06`) |
 | 6 | Datasets — stations + history (swiss-river-1990, real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**) | `/forecast` stations table + 60-day data table | ✅ covered *(swiss-river-1990 only)* | extend the real loader to the other registry datasets |
 | 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | — (not on experiment config) | — (no train-config UI) | ✗ gap | api: experiment-create accepts `identifier_mode`; web: expose in train UI |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | — (experiments are stub) | — (no task-config UI) | ✗ gap | api: task config on experiment; web: surface it |
@@ -62,8 +62,9 @@ updated: 2026-06-27
 | 14 | Reports / BI canvas save-load *(product/api feature — not python)* | `/reports` CRUD (stub in-memory) | `/studio/insight` list | ◐ partial | api: DB persistence — **no python needed** |
 | 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
-**Tally (15 capability rows):** ✅ 2 · ◐ partial 8 · ✗ gap 3 · ⛔ needs-py 2. (Row 2 went fully green
-end-to-end in run #6 — the first capability real from the engine to a rendered web page.)
+**Tally (15 capability rows):** ✅ 3 · ◐ partial 7 · ✗ gap 3 · ⛔ needs-py 2. (Rows 2 and 5 both went
+fully green end-to-end in run #6 — model catalog and dataset catalog, each real from the engine
+through the api to a rendered web page.)
 **Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15). **Engine-real
 api data:** row 6 (fully), plus the api side of **row 2** (`/models`, run #4) and **row 5** (`/datasets` registry, run #5).
 **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/agent work). **Python-change
