@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.6.0
+version: 0.6.1
 created: 2026-06-27
 updated: 2026-06-27
 ---
@@ -50,7 +50,7 @@ updated: 2026-06-27
 | 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — real, auto-derived from the engine source (run #4, `b12fbb6`) | **`/studio/models` renders it live** (run #6, `92822ee`) | ✅ **covered** | end-to-end real: engine → api → web (0 console errors) |
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
-| 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; per-dataset metadata still null pending load (`W0-06`) |
+| 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; **n_features now real** for the CSV-backed sets (run #7, `cd1e834`); n_stations + date span still pending |
 | 6 | Datasets — stations + history (swiss-river-1990, real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**) | `/forecast` stations table + 60-day data table | ✅ covered *(swiss-river-1990 only)* | extend the real loader to the other registry datasets |
 | 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | — (not on experiment config) | — (no train-config UI) | ✗ gap | api: experiment-create accepts `identifier_mode`; web: expose in train UI |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | — (experiments are stub) | — (no task-config UI) | ✗ gap | api: task config on experiment; web: surface it |
