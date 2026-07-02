@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.8
+version: 0.2.9
 created: 2026-06-24
 updated: 2026-07-02
 ---
@@ -39,6 +39,7 @@ runs produce data.
 | 2026-07-01 | web `/studio/models` picker | 5 | 6 | ~13 min | 0 | **1.2×** — the page mirrors `/studio/data` so the code was quick; the isolated `:3001`→`:8096` boot (to dodge the user's occupied ports), the `next` compile, and the screenshot were the overhead. `web-ui`. |
 | 2026-07-02 | dataset `n_features` (CSV headers) | 4 | 5 | ~11 min | 0 | **1.25×** — reading the CSV headers was quick; a ~1-round detour on a slow isolated web boot (skipped the UI shot, used the api JSON instead). `api-wiring`. |
 | 2026-07-02 | dataset date span (first/last CSV date) | 4 | 5 | ~11 min | 0 | **1.25×** — reused the `n_features` CSV-index pattern (fast); +1 round discovering the non-ISO slash format (ETTh1 / exchange_rate) via a format survey and broadening the parser, plus a screenshot-path detour (playwright wrote to the repo root; NTFS `find` timed out). `api-wiring`. |
+| 2026-07-02 | PEMS `n_stations` (numpy-free .npz header) | 4 | 4 | ~9 min | 0 | **1.0×** — reading the engine's `pems_dataset.py` first for the `(T, N, F)` axis ground truth avoided a guess and made the stdlib `.npy`-header parse land first try; verified against canonical PEMS sizes. `api-wiring`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -48,5 +49,5 @@ runs produce data.
 | `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |
 | `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |
 | `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |
-| `api-wiring` | **~1.35** | 4 | api→engine endpoint wiring (1.25–1.5× across `/models`, `/datasets`, `n_features`, date span); reused patterns land at ~1.25×, first-of-a-kind contract tracing at ~1.5×. The mandatory screenshot + occasional detours dominate the overhead |
+| `api-wiring` | **~1.3** | 5 | api→engine endpoint wiring (1.0–1.5× across `/models`, `/datasets`, `n_features`, date span, PEMS stations); reused patterns land at ~1.0–1.25×, first-of-a-kind contract tracing at ~1.5×. Reading the engine source first for ground truth (axis semantics, name contract) is what keeps the reused ones cheap; the mandatory screenshot + occasional detours are the rest of the overhead |
 | `web-ui` | **1.2** | 1 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code |
