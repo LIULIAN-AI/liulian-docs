@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.10
+version: 0.2.11
 created: 2026-06-24
 updated: 2026-07-03
 ---
@@ -41,6 +41,7 @@ runs produce data.
 | 2026-07-02 | dataset date span (first/last CSV date) | 4 | 5 | ~11 min | 0 | **1.25×** — reused the `n_features` CSV-index pattern (fast); +1 round discovering the non-ISO slash format (ETTh1 / exchange_rate) via a format survey and broadening the parser, plus a screenshot-path detour (playwright wrote to the repo root; NTFS `find` timed out). `api-wiring`. |
 | 2026-07-02 | PEMS `n_stations` (numpy-free .npz header) | 4 | 4 | ~9 min | 0 | **1.0×** — reading the engine's `pems_dataset.py` first for the `(T, N, F)` axis ground truth avoided a guess and made the stdlib `.npy`-header parse land first try; verified against canonical PEMS sizes. `api-wiring`. |
 | 2026-07-03 | real CSV `/preview` (replaces fabricated stub) | 5 | 5 | ~12 min | 0 | **1.0×** — the stdlib `csv` read + stats landed cleanly; the run's overhead was the self-update re-sync (install + cron re-arm for version `2026-07-03.1`) and the Playwright-to-disk screenshot, not the code. Removed a fake-data endpoint rather than adding a knob. `api-wiring`. |
+| 2026-07-03 | `/identifier-modes` catalog (new router) | 5 | 5 | ~10 min | 0 | **1.0×** — reading `search_spaces.yaml`'s `identifier_spaces` with PyYAML was trivial; the extra step vs a pure helper was a new router + `main.py` registration + a second screenshot. Advanced matrix row 7 (✗→◐). `api-wiring`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -50,5 +51,5 @@ runs produce data.
 | `scaffold-test` | **1.19** | 1 | ~×1.2 for test/harness scaffolding cards until n≥3 narrows it |
 | `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |
 | `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |
-| `api-wiring` | **~1.25** | 6 | api→engine endpoint wiring (1.0–1.5× across `/models`, `/datasets`, `n_features`, date span, PEMS stations, real preview); reused patterns land at ~1.0–1.25×, first-of-a-kind contract tracing at ~1.5×. Reading the engine source first for ground truth (axis semantics, name contract) is what keeps the reused ones cheap; the mandatory screenshot + occasional detours (or a self-update re-sync) are the rest of the overhead |
+| `api-wiring` | **~1.2** | 7 | api→engine endpoint wiring (1.0–1.5× across `/models`, `/datasets`, `n_features`, date span, PEMS stations, real preview, identifier catalog); reused patterns land at ~1.0–1.25×, first-of-a-kind contract tracing at ~1.5×. Reading the engine source/config first for ground truth (axis semantics, name contract, the identifier_spaces block) is what keeps the reused ones cheap; the mandatory screenshot + occasional detours (or a self-update re-sync) are the rest of the overhead |
 | `web-ui` | **1.2** | 1 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code |

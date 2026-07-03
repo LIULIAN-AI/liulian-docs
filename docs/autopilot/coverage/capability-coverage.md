@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.6.4
+version: 0.6.5
 created: 2026-06-27
 updated: 2026-07-03
 ---
@@ -52,7 +52,7 @@ updated: 2026-07-03
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
 | 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; **n_features, date span, and PEMS n_stations now real** (run #7, `cd1e834`+`e4d1587`+`e684a53`; CSV headers + first/last date cell + `.npz` (T,N,F) header). Remaining metadata nulls are honest (wide-format sets have no station concept; a few sets' data not on disk) |
 | 6 | Datasets — stations + history + preview (real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**, swiss-river); `GET /{id}/preview` (**real for all CSV-backed sets**, run #8 `0319235`) | `/forecast` stations table + 60-day data table | ✅ covered | preview now serves real schema/rows/stats for every CSV dataset (replaced the fabricated stub); still to do: extend the real `stations`/`timeseries` loader beyond swiss-river |
-| 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | — (not on experiment config) | — (no train-config UI) | ✗ gap | api: experiment-create accepts `identifier_mode`; web: expose in train UI |
+| 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | `GET /identifier-modes` — **real catalog + tunable param ranges** from `search_spaces.yaml` (run #8, `68029a0`) | — (train-config UI does not consume it yet) | ◐ partial *(api real, web pending)* | web: render the mode selector + param ranges in the train UI; api later: accept `identifier_mode` on experiment-create once the real run path exists |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | — (experiments are stub) | — (no task-config UI) | ✗ gap | api: task config on experiment; web: surface it |
 | 9 | HPO (Ray Tune ASHA + grid fallback; `search_spaces`) | `POST /experiments/{id}/run` (status flip only) | `/studio/train` list (no tuning UI) | ✗ gap | api: real job + HPO; web: tuning panel (plan: M3+) |
 | 10 | Experiment lifecycle + training (state machine INIT→TRAIN→EVAL→INFER→COMPLETED; `Experiment.run`) | `GET/POST /experiments`, `/run` (stub in-memory) | `/studio/train` list | ◐ partial | api: wire `/run` to a real worker calling `Experiment.run` (arq already configured, unused) |
@@ -62,9 +62,10 @@ updated: 2026-07-03
 | 14 | Reports / BI canvas save-load *(product/api feature — not python)* | `/reports` CRUD (stub in-memory) | `/studio/insight` list | ◐ partial | api: DB persistence — **no python needed** |
 | 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
-**Tally (15 capability rows):** ✅ 3 · ◐ partial 7 · ✗ gap 3 · ⛔ needs-py 2. (Rows 2 and 5 both went
+**Tally (15 capability rows):** ✅ 3 · ◐ partial 8 · ✗ gap 2 · ⛔ needs-py 2. (Rows 2 and 5 went
 fully green end-to-end in run #6 — model catalog and dataset catalog, each real from the engine
-through the api to a rendered web page.)
+through the api to a rendered web page. Run #8 moved row 7, entity-identifier modes, from ✗ gap to ◐
+partial: the api now serves the real mode catalog; the web train UI has yet to consume it.)
 **Reachable-on-web today:** 10/15 surfaces render (rows 1,2,3,5,6,10,11,12,13,14,15). **Engine-real
 api data:** row 6 (fully), plus the api side of **row 2** (`/models`, run #4) and **row 5** (`/datasets` registry, run #5).
 **No-python-change path to green:** rows 1,2,5,7,8,9,10,11,13,14,15 (api/web/agent work). **Python-change
