@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.6.5
+version: 0.6.6
 created: 2026-06-27
 updated: 2026-07-03
 ---
@@ -29,10 +29,16 @@ updated: 2026-07-03
 1. **The pipe is already wired end-to-end.** `liulian-web` server-side-fetches real `liulian-api`
    routes for forecasts / datasets / experiments / reports, plus the `liulian-agent` SSE chat —
    so the *surfaces* exist and are reachable.
-2. **But the api is ~95% stub.** `liulian-api` has **24 endpoints, only ~3 real** (health + the
-   swiss-river CSV `stations`/`timeseries` loaders); it **declares the `liulian-python` dependency
-   but never imports or calls it** — experiments, forecasts, models are in-memory / synthetic.
-   So most capabilities are **◐ partial**: visible on the web, served by demo data, not the engine.
+2. **The api started ~95% stub and is being wired, endpoint by endpoint, WITHOUT importing the engine.**
+   As of the 2026-06-27 audit only ~3 endpoints were real (health + the swiss-river CSV loaders). Since
+   then a torch-free read pattern (source AST-parse / CSV read / numpy-free `.npz` header / YAML config,
+   via a sibling-checkout probe — see [[project_api_engine_torchfree_wiring]]) has made a growing set
+   real from the engine: `GET /models` (+`/{id}`, run #4), `GET /datasets` (+`/{id}`, registry + real
+   `n_features` / date span / PEMS `n_stations`, runs #5–#7), `GET /datasets/{id}/preview` (real CSV
+   schema + rows + stats, run #8), and `GET /identifier-modes` (+`/{id}`, the entity-identifier catalog,
+   run #8). The still-stub endpoints are the ones that need a real *training run* (experiments,
+   forecasts) plus the product features (alerts, reports). So the remaining ◐ rows are visible on the
+   web but served by demo data until the api runs the engine.
 3. **Closing most ◐ rows needs NO python change.** The engine exposes a stable programmatic entry
    point (`liulian.pipeline.run_experiment(cfg)`, the `Experiment` class, the `liulian` CLI). The
    work is **api-side**: make `liulian-api` actually call it. That is in-scope, not an INTERVENTION.
