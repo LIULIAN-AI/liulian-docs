@@ -1,6 +1,6 @@
 ---
 autopilot_doc: coverage
-version: 0.6.7
+version: 0.6.8
 created: 2026-06-27
 updated: 2026-07-04
 ---
@@ -58,7 +58,7 @@ updated: 2026-07-04
 | 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
 | 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; **n_features, date span, and PEMS n_stations now real** (run #7, `cd1e834`+`e4d1587`+`e684a53`; CSV headers + first/last date cell + `.npz` (T,N,F) header). Remaining metadata nulls are honest (wide-format sets have no station concept; a few sets' data not on disk) |
-| 6 | Datasets — stations + history + preview (real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**, swiss-river); `GET /{id}/preview` (**real for all CSV-backed sets**, run #8 `0319235`) | `/forecast` stations table + 60-day data table | ✅ covered | preview now serves real schema/rows/stats for every CSV dataset (replaced the fabricated stub); still to do: extend the real `stations`/`timeseries` loader beyond swiss-river |
+| 6 | Datasets — stations + history + preview + series (real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**, swiss-river); `GET /{id}/preview` (real, run #8 `0319235`); `GET /{id}/series` (**real single-column charting history for every CSV set**, run #9 `1725d64`) | `/forecast` stations table + 60-day data table | ✅ covered | preview + downsampled charting series now real for every CSV dataset; only the station-based `/timeseries` shape is still swiss-river-specific |
 | 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | `GET /identifier-modes` — **real catalog + tunable param ranges** from `search_spaces.yaml` (run #8, `68029a0`) | — (train-config UI does not consume it yet) | ◐ partial *(api real, web pending)* | web: render the mode selector + param ranges in the train UI; api later: accept `identifier_mode` on experiment-create once the real run path exists |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | `GET /task-options` — **real catalog** (losses, metrics, their defaults) from `tasks/base.py` `PredictionTask` (run #9, `d7f040d`) | — (train-config UI does not consume it yet) | ◐ partial *(api real, web pending)* | web: render loss/metric pickers in the train UI; api later: accept them on experiment-create once the real run path exists |
 | 9 | HPO (Ray Tune ASHA + grid fallback; `search_spaces`) | `POST /experiments/{id}/run` (status flip only) | `/studio/train` list (no tuning UI) | ✗ gap | api: real job + HPO; web: tuning panel (plan: M3+) |

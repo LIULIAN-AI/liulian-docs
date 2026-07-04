@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.12
+version: 0.2.13
 created: 2026-06-24
 updated: 2026-07-04
 ---
@@ -43,6 +43,7 @@ runs produce data.
 | 2026-07-03 | real CSV `/preview` (replaces fabricated stub) | 5 | 5 | ~12 min | 0 | **1.0×** — the stdlib `csv` read + stats landed cleanly; the run's overhead was the self-update re-sync (install + cron re-arm for version `2026-07-03.1`) and the Playwright-to-disk screenshot, not the code. Removed a fake-data endpoint rather than adding a knob. `api-wiring`. |
 | 2026-07-03 | `/identifier-modes` catalog (new router) | 5 | 5 | ~10 min | 0 | **1.0×** — reading `search_spaces.yaml`'s `identifier_spaces` with PyYAML was trivial; the extra step vs a pure helper was a new router + `main.py` registration + a second screenshot. Advanced matrix row 7 (✗→◐). `api-wiring`. |
 | 2026-07-04 | `/task-options` catalog (new router) | 5 | 5 | ~11 min | 0 | **1.0×** — same new-router pattern; the one real subtlety was targeting the `PredictionTask` class so `default_metrics` read its real list, not `BaseTask`'s empty one (a prototype caught it). Overhead this run was the self-update re-sync + the now-mandatory plan re-evaluation (back-filling run #8). Advanced matrix row 8 (✗→◐). `api-wiring`. |
+| 2026-07-04 | dataset `/series` (single-column charting) | 5 | 6 | ~12 min | 0 | **1.2×** — the stdlib CSV downsample landed quickly; +1 round on a formatter footgun (ruff stripped the test's `import pytest` while it was momentarily unused, so the first commit's new test failed — caught via the exit code, re-added the import with its use present, amended after a clean 35/35 before it left local). Enriches matrix row 6. `api-wiring`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
