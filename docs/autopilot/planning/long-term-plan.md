@@ -1,8 +1,8 @@
 ---
 autopilot_doc: plan
-version: 1.0.8
+version: 1.0.10
 created: 2026-06-24
-updated: 2026-06-27
+updated: 2026-07-04
 ---
 # LIULIAN autopilot — long-term plan (canonical · ✅ APPROVED 2026-06-24)
 
@@ -86,12 +86,16 @@ legal terms on its own.
    **api · agent · ops all run** (off-mount `dev-api.sh` / `dev-agent.sh` + `neoctl --help`);
    **ingest packaging FIXED** (`65a3916`, src→flat) so it installs, but import is blocked on missing
    config → card **`F0-ingest-packaging`**. Remaining F0: **W0-03** CI sweep · **W0-04** token single-source.
-5. **api→engine wiring + web surfacing** *(top strategic)* · **`/models` (run #4) + `/datasets` (run #5)
-   real on the api**, and **`/studio/models` renders `/models` live (run #6, `92822ee`)** — the first
-   fully-green end-to-end python→web capability (`W0-07` done, via an isolated `:3001`→`:8096` env to
-   dodge the user's occupied ports). **Next:** a `/studio/data` refresh to render the 18 real datasets
-   (reuse run #6's pattern); real per-dataset metadata (`W0-06`); real forecast inference still needs the
-   torch engine venv (`dev-api.sh LIULIAN_API_WITH_ENGINE=1`). F1.
+5. **api→engine wiring + web surfacing** *(top strategic)* · The **read-only catalog layer is now
+   largely engine-real and torch-free** on the api: `/models` (run #4) · `/datasets` + full real
+   metadata — `n_features`, date span, PEMS `n_stations` (runs #5–#7) · `/datasets/{id}/preview` real
+   CSV (run #8) · `/identifier-modes` entity-identifier catalog (run #8) · `/task-options` loss/metric
+   catalog (run #9). `/studio/models` + `/studio/data` render the first two live (run #6). **Next, two
+   tracks:** (a) **web** — surface the newer catalogs (dataset preview, identifier-mode selector,
+   loss/metric pickers) in the train-config UI, currently blocked by the NTFS mount breaking a safe
+   Next.js dev boot (repo `dev.sh` also `pkill`s all node → would kill the user's `:3000`); (b) **api**
+   — real forecast inference + experiment run, the remaining big piece, which needs the **torch** engine
+   in the api venv (`dev-api.sh LIULIAN_API_WITH_ENGINE=1`), not the light torch-free path. F1.
 6. **W0-03** CI/health audit · **W0-02 incr. 2** (4 in-SPA popups) · minor cards (`neoctl-rebrand`,
    `ingest-gitignore`); then `liulian-web/docs/roadmap/BACKLOG.md` W1 cards.
 
@@ -110,3 +114,5 @@ legal terms on its own.
 | 2026-06-30 | run #5 (api→engine: `/datasets`) | Self-updated first (`2026-06-28.4 → 2026-06-29.2`; re-armed cron `1621e477`; new rule = markdown must render). **Second real api→engine wiring:** `GET /datasets` now lists the engine's real `DATASET_REGISTRY`, read torch-free via an `ast.parse` of `data_factory.py` — **5 stub → 18 datasets** (5 rich + 13 real registry, with honest null metadata instead of fabricated hashes), `DatasetCard` dims made optional, with a fallback + 3 tests (13/13 api tests pass). The intended **web model picker was blocked** by the user's running `:3000`/`:8000` servers (card `W0-07-web-model-picker`); pivoted to this api-only unit. Coverage row 5 api-side → engine-real. Commit `81ee0ed` (`liulian-api`); Swagger test-links + a `/datasets` screenshot in the daily-run doc. Version 1.0.5 → 1.0.6. |
 | 2026-07-01 | run #6 (web: `/studio/models`) | Self-update current. **First fully-green end-to-end python→web row.** A new `liulian-web` `/studio/models` server page renders the real `/models` catalog (run #4's engine-derived data) live in the studio table style, plus a nav tab. Worked around the two-run port block (the user's `:3000`/`:8000` are still occupied) by booting an **isolated** web `:3001` → api `:8096`; verified the real models render (PatchTST present, not the fallback) with **0 console errors**, screenshot in the daily-run doc. The user's servers were left untouched. Then, since it went quickly, **also refreshed `/studio/data`** to render run #5's 18 real datasets cleanly (null metadata as a dash; `8c4511b`). Coverage-matrix **rows 2 + 5 → ✅ covered** (tally ✅ 3). Commits `92822ee` + `8c4511b` (`liulian-web`). Version 1.0.6 → 1.0.7. |
 | 2026-07-02 | run #7 (W0-06: dataset `n_features`) | Self-update current. **Filled real per-dataset `n_features`** on `/datasets` for the CSV-backed registry datasets, read **torch-free** from the CSVs on disk (`dataset_n_features()` reads each CSV header: ETT=7, weather=21, electricity=321, traffic=862, exchange_rate=8, illness=7; the `.npz` PEMS sets and `m4` stay honestly null). Touches `dataset_registry.py` + the datasets router; 2 new tests (19/19 pass). The run-#6 `/studio/data` page now shows these real counts instead of a dash. Coverage row 5's metadata is now partly real. Commit `cd1e834` (`liulian-api`). Version 1.0.7 → 1.0.8. |
+| 2026-07-03 | run #8 (api→engine: real preview + identifier catalog) | Self-updated (`2026-06-29.2 → 2026-07-03.1`; re-armed cron `394b0783`; new rules = step-0.5 idempotency guard + hardened screenshot). **Three torch-free api units:** (a) `GET /datasets/{id}/preview` now serves the **real** CSV schema/rows/summary-stats, replacing a fabricated swiss-river-shaped stub (`0319235`); (b) run #7's metadata trio completed — real date span + PEMS `n_stations` from the `.npz` `(T,N,F)` header, verified vs canonical STGCN sizes (`e4d1587` + `e684a53`); (c) **`GET /identifier-modes` (+`/{id}`)** exposes the engine's signature entity-identifier catalog + tunable ranges from `search_spaces.yaml` (`68029a0` + `b473055`). Matrix row 6 preview real; **row 7 ✗ → ◐**; tally ✅3·◐8·✗2·⛔2. 30/30 api tests; 2 screenshots delivered. **(This row back-filled in run #9 — reflect_and_replan was skipped in run #8.)** Version 1.0.8 → 1.0.9. |
+| 2026-07-04 | run #9 (api→engine: task options) | User overrode the one-night skip (`继续`); self-updated (`2026-07-03.1 → 2026-07-03.6`; re-armed cron `1ae7b843`; new rules = liveness heartbeat + **mandatory reflect_and_replan every run** + a `📋 计划进展` summary block). **Row 8 (task loss/metrics), a ✗ gap:** new `GET /task-options` exposes the engine's real forecasting-task catalog — `losses {mse,mae,rmse}`, `metrics {mse,mae,rmse,nse}`, `default_loss mse`, `default_metrics [rmse,mae,nse]` — AST-read torch-free from `PredictionTask` in `tasks/base.py` (targeting that class specifically, so it reads its real `default_metrics`, not `BaseTask`'s empty one). Commit `d7f040d` (`liulian-api`); 33/33 tests; screenshot delivered. **Matrix row 8 ✗ → ◐.** Version 1.0.9 → 1.0.10. |
