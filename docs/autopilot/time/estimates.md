@@ -2,7 +2,7 @@
 autopilot_doc: time
 version: 0.2.14
 created: 2026-06-24
-updated: 2026-07-04
+updated: 2026-07-05
 ---
 # LIULIAN autopilot — time / effort estimates
 
