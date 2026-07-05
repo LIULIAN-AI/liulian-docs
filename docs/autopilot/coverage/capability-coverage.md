@@ -1,8 +1,8 @@
 ---
 autopilot_doc: coverage
-version: 0.6.8
+version: 0.6.9
 created: 2026-06-27
-updated: 2026-07-04
+updated: 2026-07-05
 ---
 # python → web capability coverage matrix (track C)
 
@@ -62,7 +62,7 @@ updated: 2026-07-04
 | 7 | Entity-identifier modes (onehot · embedding · sinusoidal · coordinates · random · none + integration modes) | `GET /identifier-modes` — **real catalog + tunable param ranges** from `search_spaces.yaml` (run #8, `68029a0`) | — (train-config UI does not consume it yet) | ◐ partial *(api real, web pending)* | web: render the mode selector + param ranges in the train UI; api later: accept `identifier_mode` on experiment-create once the real run path exists |
 | 8 | Tasks — loss / metrics (mse·mae·rmse / rmse·mae·nse) | `GET /task-options` — **real catalog** (losses, metrics, their defaults) from `tasks/base.py` `PredictionTask` (run #9, `d7f040d`) | — (train-config UI does not consume it yet) | ◐ partial *(api real, web pending)* | web: render loss/metric pickers in the train UI; api later: accept them on experiment-create once the real run path exists |
 | 9 | HPO (Ray Tune ASHA + grid fallback; `search_spaces`) | `POST /experiments/{id}/run` (status flip only) | `/studio/train` list (no tuning UI) | ✗ gap | api: real job + HPO; web: tuning panel (plan: M3+) |
-| 10 | Experiment lifecycle + training (state machine INIT→TRAIN→EVAL→INFER→COMPLETED; `Experiment.run`) | `GET/POST /experiments`, `/run` (stub in-memory) | `/studio/train` list | ◐ partial | api: wire `/run` to a real worker calling `Experiment.run` (arq already configured, unused) |
+| 10 | Experiment lifecycle + training (state machine INIT→TRAIN→EVAL→INFER→COMPLETED; `Experiment.run`) | `GET/POST /experiments` — **create validates model/dataset (run #5) + `config_yaml` loss/metrics/identifier-mode against the live catalogs (run #10, `9f90594`)**; `/run` (stub in-memory) | `/studio/train` list | ◐ partial | api: wire `/run` to a real worker calling `Experiment.run` (arq already configured, unused) |
 | 11 | Metrics / eval results (summary dict: rmse·mae·nse + predictions) | (only inside stub forecasts/experiments) | `/forecast` KPI strip (from stub) | ◐ partial | api: expose experiment metrics from the engine summary; web: render real |
 | 12 | Visualization (engine PNG / npz / `results.json` via `liulian/viz`) | (web charts client-side from forecast data) | `/forecast` client-side charts | ◐ partial | web charts itself; engine PNG export not api-exposed (low priority) |
 | 13 | Alerts *(product/api feature — not a python capability)* | `/alerts/rules` CRUD, `/alerts/events` (stub) | `/forecast` alert severity band (mock) | ◐ partial | api: real rule evaluation; web: real timeline — **no python needed** |
