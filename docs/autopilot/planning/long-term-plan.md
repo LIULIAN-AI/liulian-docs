@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.13
+version: 1.0.14
 created: 2026-06-24
 updated: 2026-07-06
 ---
@@ -81,11 +81,20 @@ legal terms on its own.
 > **every feature the current LIULIAN platform can reuse** (the user's read: most are good and reusable,
 > some will need adaptation or optimization), and from that produce a **detailed new-feature +
 > optimization plan** folded into this long-term plan for later execution.
-> **Pin the resource first** (candidates found 2026-07-06; the app code / HF-Space URL was NOT in the
-> current `codes/` repos): swiss-river + open-source + HF material appears in Claude sessions under the
-> **research-repo** (`jajupmochi.github.io`, e.g. `~/.claude/projects/…research-repo…/*.jsonl`) and the
-> **liulian-codes** project — the user must confirm the exact source (a specific session file, a
-> HuggingFace **Space URL**, or a repo path) so the run reads the right one and can open the live app.
+> **Sources (confirmed + verified by the user, 2026-07-06):**
+> 1. **HuggingFace Space (live app):** `https://huggingface.co/spaces/jajupmochi/swiss-river-network-benchmark`
+>    — open it (WebFetch + a browser screenshot) to see the app's real features and UI.
+> 2. **Origin session:** `~/.claude/projects/-mnt-…-swiss-river-network-benchmark/133dffb8-e447-42db-accb-4e0150285256.jsonl`
+>    — read it for the design intent + what was built.
+> 3. **App code (READ-ONLY — never modify):**
+>    `/mnt/832acd65-7396-480e-aa76-dca6765861b0/research-repo/projects/2025.09_hydrology_Switzerland/codes/swiss-river-network-benchmark/swissrivernetwork`
+>    — a Python package: `app/` (entry `app/workbench.py`, the visualization app), `benchmark/`
+>    (`visualize.py`, `dataset.py`, `model.py`, `transformer.py`, `ray_tune.py`, `ray_evaluation.py`,
+>    `training.py`, …), `experiment/`, `gbr25/`, `cli.py`, `util/`.
+> **Execution (next run):** read code + open the live Space (code + visual) → catalog EVERY feature the
+> LIULIAN platform can reuse (map each to a liulian-python capability / api endpoint / web surface, and
+> flag "reuse as-is" vs "adapt" vs "optimize") → write a detailed new-feature + optimization plan and
+> fold it into this long-term plan as new phase items. Keep the app path strictly read-only.
 
 1. ~~**W0-01** · fix `liulian-web` local dev path~~ — ✅ **DONE 2026-06-27** (`scripts/dev-linux.sh`,
    hoisted+copy install on ext4 store; `/forecast` HTTP 200). PR on `feat/web-w0-01-dev-path-2026-06-27`.
@@ -131,4 +140,4 @@ legal terms on its own.
 | 2026-07-04 | run #9 (api→engine: task options) | User overrode the one-night skip (`继续`); self-updated (`2026-07-03.1 → 2026-07-03.6`; re-armed cron `1ae7b843`; new rules = liveness heartbeat + **mandatory reflect_and_replan every run** + a `📋 计划进展` summary block). **Row 8 (task loss/metrics), a ✗ gap:** new `GET /task-options` exposes the engine's real forecasting-task catalog — `losses {mse,mae,rmse}`, `metrics {mse,mae,rmse,nse}`, `default_loss mse`, `default_metrics [rmse,mae,nse]` — AST-read torch-free from `PredictionTask` in `tasks/base.py` (targeting that class specifically, so it reads its real `default_metrics`, not `BaseTask`'s empty one). Commit `d7f040d` (`liulian-api`); 33/33 tests; screenshot delivered. **Matrix row 8 ✗ → ◐.** Version 1.0.9 → 1.0.10. |
 | 2026-07-05 | run #10 (experiments: config validation) | Self-update current (`2026-07-03.6`). **Made the catalogs actionable:** `POST /experiments` now validates the request's `config_yaml` against the live catalogs — `task.loss` / `task.metrics` vs `/task-options`, `dataset.identifier_mode` vs `/identifier-modes` — returning 422 (naming the valid options) for an unsupported choice, while passing an unrelated config through untouched. Both the engine's nested `task:`/`dataset:` spec layout and a flat layout are handled; torch-free (PyYAML + set membership). Extends the run-#5 model/dataset validation, closing the loop from the read-only catalogs to an enforced write path. Commit `9f90594` (`liulian-api`); a before/after 201-vs-422 browser screenshot; 39/39 tests (+4, delta 35→39, no regressions). **Second unit:** `POST /alerts/evaluate` evaluates a threshold rule (`>`/`>=`/`<`/`<=`/`between`) against a dataset's real `/series` values (reused run #9), returning the actual firing points — replacing synthetic alert events; forecast-distribution fields (mean/q05/q95) are honestly noted as needing the needs-py intervals. Commit `9358208` (`liulian-api`); a live-eval screenshot (ETTh1 `OT > 25` fires 48/498); 42/42 tests. No matrix status flip (rows 7/8 api side is now enforced not merely readable; row 13 alerts has a real api eval path; the web halves are still pending); tally unchanged `✅3·◐9·✗1·⛔2`. Version 1.0.10 → 1.0.11. |
 | 2026-07-06 | run #11 (web: train-config catalogs) | Self-update current (`2026-07-03.6`). **Corrected a false blocker and took two rows green.** The "web is blocked by the NTFS mount" belief from runs #7–#10 was wrong: run #6 had already booted an isolated web, and the safe `scripts/dev-linux.sh` (the W0-01 fix, not the dangerous `dev.sh`) plus the already-present `node_modules` make it work (Next.js ready in 7.2s, no reinstall). Built a **Training configuration** panel on `/studio/train` that server-renders the engine's real catalogs — the 6 entity-identifier modes + their tunable ranges (from `/identifier-modes`) and the losses/metrics + defaults (from `/task-options`), plus live model/dataset counts. Booted isolated `:3001` → api `:8096` (user's ports untouched); 0 console errors; screenshot. **Coverage rows 7 + 8 → ✅ covered**; tally `✅5 · ◐7 · ✗1 · ⛔2`. This reopens the whole web-surfacing track (dataset preview/series charts, an interactive train form). Commit `083a1a9` (`liulian-web`). Version 1.0.11 → 1.0.12. |
-| 2026-07-06 | queue: Swiss-River open-source app + HF mining | **User directive (not a run).** Recorded a top-priority ★ next-run item: read the "swissriver: open source" session, find its visualization app + HuggingFace functionality, review code + live app, catalog every feature the LIULIAN platform can reuse (most reusable, some need adaptation), and fold a detailed new-feature + optimization plan into this plan. Located candidate sessions (research-repo `jajupmochi.github.io` + liulian-codes) but not the app code / HF-Space URL in the current repos → asked the user to pin the exact source before the next run executes. No code changed. Version 1.0.12 → 1.0.13. |
+| 2026-07-06 | queue: Swiss-River open-source app + HF mining | **User directive (not a run).** Recorded a top-priority ★ next-run item: read the "swissriver: open source" session, find its visualization app + HuggingFace functionality, review code + live app, catalog every feature the LIULIAN platform can reuse (most reusable, some need adaptation), and fold a detailed new-feature + optimization plan into this plan. Located candidate sessions (research-repo `jajupmochi.github.io` + liulian-codes) but not the app code / HF-Space URL in the current repos → asked the user to pin the exact source before the next run executes. No code changed. Version 1.0.12 → 1.0.13. **Update (same day): user confirmed all three sources** — HF Space `jajupmochi/swiss-river-network-benchmark`, session `133dffb8…`, and the read-only app path (`…/swiss-river-network-benchmark/swissrivernetwork`, a Python pkg with `app/workbench.py` + `benchmark/`). All three verified accessible; the ★ item now carries them. Version 1.0.13 → 1.0.14. |
