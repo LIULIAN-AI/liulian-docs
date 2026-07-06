@@ -1,6 +1,6 @@
 ---
 autopilot_doc: time
-version: 0.2.15
+version: 0.2.16
 created: 2026-06-24
 updated: 2026-07-05
 ---
@@ -46,6 +46,7 @@ runs produce data.
 | 2026-07-04 | dataset `/series` (single-column charting) | 5 | 6 | ~12 min | 0 | **1.2×** — the stdlib CSV downsample landed quickly; +1 round on a formatter footgun (ruff stripped the test's `import pytest` while it was momentarily unused, so the first commit's new test failed — caught via the exit code, re-added the import with its use present, amended after a clean 35/35 before it left local). Enriches matrix row 6. `api-wiring`. |
 | 2026-07-05 | experiment `config_yaml` validation | 5 | 5 | ~11 min | 0 | **1.0×** — reused the run-#5 validation pattern + the run-#8/#9 catalog helpers; the real work was reading the engine's nested config schema (`task.loss`, `dataset.identifier_mode`) from an example `spec.yaml` and handling both nested and flat layouts. The POST-endpoint screenshot needed a browser `fetch` render (no GET to show a validation). Makes rows 7/8 enforced. `api-wiring`. |
 | 2026-07-05 | alert threshold `/evaluate` (real, on `/series`) | 5 | 5 | ~11 min | 0 | **1.0×** — composed cleanly on run #9's `dataset_series`; the work was the honest handling of forecast-only fields (mean/q05/q95 → note, tied to the needs-py rows) and the browser-`fetch` screenshot. Replaced synthetic alert events with a real computation; advances row 13. `api-wiring`. |
+| 2026-07-06 | web `/studio/train` config panel | 5 | 5 | ~11 min | 0 | **1.0×** — mirrored the run-#6 studio-page pattern; the real unlock was correcting the false "web is blocked" belief (the safe `dev-linux.sh` + already-present `node_modules` boot in 7.2s, no reinstall). Server-fetches 4 catalogs, 0 console errors, screenshot. Took rows 7+8 to ✅. `web-ui`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -56,4 +57,4 @@ runs produce data.
 | `audit-matrix` | **1.25** | 1 | ~×1.25 for read-only cross-repo audit / coverage-matrix cards until n≥3 narrows it |
 | `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |
 | `api-wiring` | **~1.15** | 11 | api→engine endpoint wiring (1.0–1.5× across `/models`, `/datasets`, `n_features`, date span, PEMS stations, real preview, identifier catalog, task options, charting series, config validation, alert eval); the reused catalog-endpoint pattern lands at ~1.0–1.2× consistently, first-of-a-kind contract tracing at ~1.5×. Reading the engine source/config first for ground truth (axis semantics, name contract, the `identifier_spaces` block, `PredictionTask` vs `BaseTask`) is what keeps the reused ones cheap; the mandatory screenshot + occasional detours (a self-update re-sync, a formatter footgun) are the rest of the overhead |
-| `web-ui` | **1.2** | 1 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code |
+| `web-ui` | **~1.1** | 2 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code. Cheap once `node_modules` is warm (run #11 booted in 7.2s, no reinstall) — the run-#7 slowness was a one-off dependency install, NOT an intrinsic block |
