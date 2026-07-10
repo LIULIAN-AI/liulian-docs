@@ -1,6 +1,6 @@
 ---
 autopilot_doc: plan
-version: 1.0.14
+version: 1.0.15
 created: 2026-06-24
 updated: 2026-07-06
 ---
@@ -35,6 +35,7 @@ surface to emulate ([ForecastBench](https://www.forecastbench.org/)-style nightl
 | **F6 · Production go-live** | Public hosting + domain + TLS; secrets mgmt; api/agent auth (Clerk); status page; observability (logs/metrics/traces/uptime); go-live runbook. Money/DNS/secret steps = human-gated cards. | 8·12·20 → **~13 runs** | M3 | todo · human-gated |
 | **F7 · Commercial-scale hardening** | Multi-tenancy + RBAC + audit; metering + billing; autoscaling (Helm/K8s); model-serving scale (BentoML/Ray Serve); TS-DB scale (TimescaleDB); security/compliance; SLA + DR; onboarding + pricing + marketing + legal. | 30·45·75 → **~47 runs** | M4–M6 | todo · human-gated |
 | **C · python→web coverage** *(cross-cutting, all phases)* | Capability matrix (python cap → api endpoint → web surface → status) driven to full coverage; python-blocked rows surfaced as `INTERVENTION`, never executed. | 8·14·26 → **~15 runs** | M2–M4 | ongoing · matrix bootstrapped 2026-06-27 (2 needs-py) |
+| **SR · Swiss-River app grafts** *(feeds F1/F3, user-requested)* | Port the reusable features from the open-source Swiss-River workbench (SR-1…SR-11): forecast outlook (climatology bands, torch-free) · web threshold-exceedance · CPU train/eval sandbox · results radar + leaderboard · climatology/coverage panels · 3D river network · streaming predict · BYO-model + upload · evaluate-uploaded-predictions · PE explainer. Full spec: [`swiss-river-app-mining-2026-07-10.md`](swiss-river-app-mining-2026-07-10.md). | 20·24·32 → **~24 runs** | M2/M3 | mined 2026-07-10 (run #15); **SR-1 + SR-2 are the P0 torch-free wins** |
 
 **Rollup:** ~**145–220 autopilot-runs** to a deployable, demo-able, then **commercially
 scalable** LIULIAN. F0–F5 (~70 runs) reaches a deployable multi-surface product; **F6** (~13)
@@ -74,13 +75,17 @@ legal terms on its own.
 
 ## Next up (immediate queue)
 
-> **★ USER-REQUESTED (2026-07-06) — do this the NEXT run, ahead of the queue below.**
-> **Swiss-River open-source app + HF feature-mining → integration plan.** Carefully read the
-> **"swissriver: open source" session**, locate its **visualization app** and its **HuggingFace
-> functionality**, and review BOTH the code AND the actual live web/app (code + visual). Then catalog
-> **every feature the current LIULIAN platform can reuse** (the user's read: most are good and reusable,
-> some will need adaptation or optimization), and from that produce a **detailed new-feature +
-> optimization plan** folded into this long-term plan for later execution.
+> **★ USER-REQUESTED (2026-07-06) — ✅ DONE run #15 (2026-07-10).**
+> **Swiss-River open-source app + HF feature-mining → integration plan.** Read the app code + viewed
+> the live workbench UI (HF Space screenshots) + the maintainer's manual. **Full catalog + LIULIAN
+> mapping + prioritized build plan:**
+> [`swiss-river-app-mining-2026-07-10.md`](swiss-river-app-mining-2026-07-10.md). Finding: it is a
+> **sibling app in LIULIAN's exact domain** (Swiss river water-temp forecasting, same LSTM/embedding/
+> ST-GNN/Transformer family) — nearly every feature is reusable. **11 grafts** classified (as-is /
+> adapt / optimize) and prioritized as **SR-1…SR-11** (see the plan-overview row below). Two
+> high-leverage finds: **(1)** the climatology p10–p90 **Forecast outlook** ships a real interval band
+> **torch-free**, sidestepping the ⛔ needs-py rows 3/4; **(2)** the **CPU train/eval sandbox** is the
+> pragmatic path to a first REAL run without the heavy torch engine. The below was the queued spec:
 > **Sources (confirmed + verified by the user, 2026-07-06):**
 > 1. **HuggingFace Space (live app):** `https://huggingface.co/spaces/jajupmochi/swiss-river-network-benchmark`
 >    — open it (WebFetch + a browser screenshot) to see the app's real features and UI.
@@ -141,3 +146,4 @@ legal terms on its own.
 | 2026-07-05 | run #10 (experiments: config validation) | Self-update current (`2026-07-03.6`). **Made the catalogs actionable:** `POST /experiments` now validates the request's `config_yaml` against the live catalogs — `task.loss` / `task.metrics` vs `/task-options`, `dataset.identifier_mode` vs `/identifier-modes` — returning 422 (naming the valid options) for an unsupported choice, while passing an unrelated config through untouched. Both the engine's nested `task:`/`dataset:` spec layout and a flat layout are handled; torch-free (PyYAML + set membership). Extends the run-#5 model/dataset validation, closing the loop from the read-only catalogs to an enforced write path. Commit `9f90594` (`liulian-api`); a before/after 201-vs-422 browser screenshot; 39/39 tests (+4, delta 35→39, no regressions). **Second unit:** `POST /alerts/evaluate` evaluates a threshold rule (`>`/`>=`/`<`/`<=`/`between`) against a dataset's real `/series` values (reused run #9), returning the actual firing points — replacing synthetic alert events; forecast-distribution fields (mean/q05/q95) are honestly noted as needing the needs-py intervals. Commit `9358208` (`liulian-api`); a live-eval screenshot (ETTh1 `OT > 25` fires 48/498); 42/42 tests. No matrix status flip (rows 7/8 api side is now enforced not merely readable; row 13 alerts has a real api eval path; the web halves are still pending); tally unchanged `✅3·◐9·✗1·⛔2`. Version 1.0.10 → 1.0.11. |
 | 2026-07-06 | run #11 (web: train-config catalogs) | Self-update current (`2026-07-03.6`). **Corrected a false blocker and took two rows green.** The "web is blocked by the NTFS mount" belief from runs #7–#10 was wrong: run #6 had already booted an isolated web, and the safe `scripts/dev-linux.sh` (the W0-01 fix, not the dangerous `dev.sh`) plus the already-present `node_modules` make it work (Next.js ready in 7.2s, no reinstall). Built a **Training configuration** panel on `/studio/train` that server-renders the engine's real catalogs — the 6 entity-identifier modes + their tunable ranges (from `/identifier-modes`) and the losses/metrics + defaults (from `/task-options`), plus live model/dataset counts. Booted isolated `:3001` → api `:8096` (user's ports untouched); 0 console errors; screenshot. **Coverage rows 7 + 8 → ✅ covered**; tally `✅5 · ◐7 · ✗1 · ⛔2`. This reopens the whole web-surfacing track (dataset preview/series charts, an interactive train form). Commit `083a1a9` (`liulian-web`). Version 1.0.11 → 1.0.12. |
 | 2026-07-06 | queue: Swiss-River open-source app + HF mining | **User directive (not a run).** Recorded a top-priority ★ next-run item: read the "swissriver: open source" session, find its visualization app + HuggingFace functionality, review code + live app, catalog every feature the LIULIAN platform can reuse (most reusable, some need adaptation), and fold a detailed new-feature + optimization plan into this plan. Located candidate sessions (research-repo `jajupmochi.github.io` + liulian-codes) but not the app code / HF-Space URL in the current repos → asked the user to pin the exact source before the next run executes. No code changed. Version 1.0.12 → 1.0.13. **Update (same day): user confirmed all three sources** — HF Space `jajupmochi/swiss-river-network-benchmark`, session `133dffb8…`, and the read-only app path (`…/swiss-river-network-benchmark/swissrivernetwork`, a Python pkg with `app/workbench.py` + `benchmark/`). All three verified accessible; the ★ item now carries them. Version 1.0.13 → 1.0.14. |
+| 2026-07-10 | run #15 (Swiss-River app feature-mining) | **Catch-up run** (session was idle 07-07…07-09; cycles missed; cron re-armed `1ae7b843`→`9fa38ba5` at the 6-day cap). Executed the ★ user-requested task: read the open-source **Swiss-River Network Benchmark** workbench code (`app/workbench.py` ~1530 lines + streamlit alt) + viewed the live HF-Space UI (3 real screenshots) + the maintainer's tab-by-tab manual. Produced a full **feature catalog → LIULIAN mapping → prioritized build plan** ([`swiss-river-app-mining-2026-07-10.md`](swiss-river-app-mining-2026-07-10.md)): 11 grafts (SR-1…SR-11) classified as-is/adapt/optimize, mapped to coverage rows + api/web surfaces. Headline finds: **SR-1** climatology p10–p90 outlook ships a real interval band **torch-free** (sidesteps ⛔ rows 3/4), **SR-2** wires the already-built `/alerts/evaluate` to the web, **SR-3** CPU sandbox is the pragmatic first REAL run. Added an **SR workstream row** to the plan overview (~24 runs). Source kept strictly read-only. No product code changed this run (analysis + plan only). Version 1.0.14 → 1.0.15. |
