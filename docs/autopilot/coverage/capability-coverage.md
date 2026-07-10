@@ -1,8 +1,8 @@
 ---
 autopilot_doc: coverage
-version: 0.6.11
+version: 0.6.12
 created: 2026-06-27
-updated: 2026-07-06
+updated: 2026-07-10
 ---
 # python → web capability coverage matrix (track C)
 
@@ -55,7 +55,7 @@ updated: 2026-07-06
 |---|---|---|---|---|---|
 | 1 | Forecast inference (17 torch models: LSTM · PatchTST · DLinear · AutoFormer · iTransformer · …; via `run_experiment` / `Experiment.run`) | `GET /forecasts`, `/forecasts/{id}` (stub: synthetic fan / CSV) | `/forecast` fan chart + multi-model overlay; `/studio/inference` | ◐ partial | api: call `liulian.pipeline` instead of `_synth_fan()` |
 | 2 | Model catalog / registry (21 real adapters) | `GET /models`, `/models/{id}` — real, auto-derived from the engine source (run #4, `b12fbb6`) | **`/studio/models` renders it live** (run #6, `92822ee`) | ✅ **covered** | end-to-end real: engine → api → web (0 console errors) |
-| 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION) |
+| 3 | **Prediction intervals (Q05–Q95 quantiles)** | embedded in `/forecasts/{id}` (synthetic) | `/forecast` fan chart bands (rendered) | ⛔ needs-py | **implement probabilistic/quantile output in `liulian-python`** (see INTERVENTION). **Complement (torch-free, no py change): SR-1** — a day-of-year **climatology p10–p90 outlook band** ships a real *empirical* interval now (labelled non-model), from the Swiss-River mining (run #15, [`planning/swiss-river-app-mining-2026-07-10.md`](../planning/swiss-river-app-mining-2026-07-10.md)) |
 | 4 | **Conformal calibration** (coverage-controlled intervals) | — (none) | — (no reliability/outlook view) | ⛔ needs-py | **implement a conformal calibrator in `liulian-python`** (see INTERVENTION) |
 | 5 | Datasets — catalog (18 real registry datasets) | `GET /datasets` — real registry (run #5, `81ee0ed`) | **`/studio/data` renders all 18 live** (run #6, `8c4511b`; null metadata shown as "—") | ✅ **covered** | end-to-end real; **n_features, date span, and PEMS n_stations now real** (run #7, `cd1e834`+`e4d1587`+`e684a53`; CSV headers + first/last date cell + `.npz` (T,N,F) header). Remaining metadata nulls are honest (wide-format sets have no station concept; a few sets' data not on disk) |
 | 6 | Datasets — stations + history + preview + series (real CSV) | `GET /{id}/stations`, `/{id}/timeseries` (**real**, swiss-river); `GET /{id}/preview` (real, run #8 `0319235`); `GET /{id}/series` (**real single-column charting history for every CSV set**, run #9 `1725d64`) | `/forecast` stations table + 60-day data table | ✅ covered | preview + downsampled charting series now real for every CSV dataset; only the station-based `/timeseries` shape is still swiss-river-specific |
