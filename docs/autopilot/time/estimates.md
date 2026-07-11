@@ -1,8 +1,8 @@
 ---
 autopilot_doc: time
-version: 0.2.17
+version: 0.2.18
 created: 2026-06-24
-updated: 2026-07-10
+updated: 2026-07-11
 ---
 # LIULIAN autopilot — time / effort estimates
 
@@ -48,6 +48,7 @@ runs produce data.
 | 2026-07-05 | alert threshold `/evaluate` (real, on `/series`) | 5 | 5 | ~11 min | 0 | **1.0×** — composed cleanly on run #9's `dataset_series`; the work was the honest handling of forecast-only fields (mean/q05/q95 → note, tied to the needs-py rows) and the browser-`fetch` screenshot. Replaced synthetic alert events with a real computation; advances row 13. `api-wiring`. |
 | 2026-07-06 | web `/studio/train` config panel | 5 | 5 | ~11 min | 0 | **1.0×** — mirrored the run-#6 studio-page pattern; the real unlock was correcting the false "web is blocked" belief (the safe `dev-linux.sh` + already-present `node_modules` boot in 7.2s, no reinstall). Server-fetches 4 catalogs, 0 console errors, screenshot. Took rows 7+8 to ✅. `web-ui`. |
 | 2026-07-10 | Swiss-River app feature-mining + integration plan | 6 | 6 | ~22 min | 0 | **1.0×** — a read-only subagent inventoried `workbench.py` (~1530 lines) in parallel while I read the README + tab-by-tab manual + 3 live HF-Space screenshots; the value was the synthesis (11 grafts classified as-is/adapt/optimize, mapped to coverage rows, prioritized). Catch-up run (missed 07-07/08/09 cycles). `audit-matrix`. |
+| 2026-07-11 | SR-1 climatology outlook (api + web, end-to-end) | 6 | 7 | ~20 min | 0 | **1.17×** — the api band helper + endpoint landed clean; **+1 research-critic round** (pre-aggregate to one value per (year, doy) so sub-daily data doesn't pollute the cross-year band); **+1 detour** when `dev-linux.sh` hung on the 1.7 GB NTFS dead-symlink `find` (fixed by running `next dev` directly → 1.3 s). Shipped SR-1 end-to-end: 45/45 api tests + a 0-console-error web SVG band. `web-ui`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
