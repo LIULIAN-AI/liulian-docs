@@ -1,8 +1,8 @@
 ---
 autopilot_doc: coverage
-version: 0.6.13
+version: 0.6.14
 created: 2026-06-27
-updated: 2026-07-11
+updated: 2026-07-12
 ---
 # python → web capability coverage matrix (track C)
 
@@ -65,11 +65,13 @@ updated: 2026-07-11
 | 10 | Experiment lifecycle + training (state machine INIT→TRAIN→EVAL→INFER→COMPLETED; `Experiment.run`) | `GET/POST /experiments` — **create validates model/dataset (run #5) + `config_yaml` loss/metrics/identifier-mode against the live catalogs (run #10, `9f90594`)**; `/run` (stub in-memory) | `/studio/train` list | ◐ partial | api: wire `/run` to a real worker calling `Experiment.run` (arq already configured, unused) |
 | 11 | Metrics / eval results (summary dict: rmse·mae·nse + predictions) | (only inside stub forecasts/experiments) | `/forecast` KPI strip (from stub) | ◐ partial | api: expose experiment metrics from the engine summary; web: render real |
 | 12 | Visualization (engine PNG / npz / `results.json` via `liulian/viz`) | (web charts client-side from forecast data) | `/forecast` client-side charts | ◐ partial | web charts itself; engine PNG export not api-exposed (low priority) |
-| 13 | Alerts *(product/api feature — not a python capability)* | `/alerts/rules` CRUD, `/alerts/events` (stub); **`POST /alerts/evaluate` — real threshold eval against a real dataset series** (run #10, `9358208`) | `/forecast` alert severity band (mock) | ◐ partial | api: **threshold rule evaluation now real** (q05/q95 fields need the needs-py intervals); web: real timeline — **no python needed** |
+| 13 | Alerts *(product/api feature — not a python capability)* | `/alerts/rules` CRUD, `/alerts/events` (stub); **`POST /alerts/evaluate` — real threshold eval against a real dataset series** (run #10, `9358208`) | **`/studio/alerts` renders the real exceedance timeline** (run #17, `d318e3d`; series + threshold + firing points, 0 console errors); `/forecast` band still mock | ✅ covered *(threshold evaluation)* | the real threshold-rule evaluation is end-to-end (api → web). Remaining (separate, not python): rules/events CRUD **persistence** (a DB), and the q05/q95 fields need the ⛔ intervals |
 | 14 | Reports / BI canvas save-load *(product/api feature — not python)* | `/reports` CRUD (stub in-memory) | `/studio/insight` list | ◐ partial | api: DB persistence — **no python needed** |
 | 15 | BI agent fused-mode *(`liulian-agent` — not python)* | `liulian-agent` `POST /agent/chat` (SSE) | `/forecast` sidebar (demo mode) | ◐ partial | agent: wire a live LLM key — **no python needed** |
 
-**Tally (15 capability rows):** ✅ 5 · ◐ partial 7 · ✗ gap 1 · ⛔ needs-py 2. (Rows 2 and 5 went
+**Tally (15 capability rows):** ✅ 6 · ◐ partial 6 · ✗ gap 1 · ⛔ needs-py 2. (Run #17 took row 13
+(alerts threshold evaluation) to ✅ via the `/studio/alerts` timeline; rules/events CRUD persistence is
+a separate DB item.) (Rows 2 and 5 went
 fully green end-to-end in run #6 — model catalog and dataset catalog. Run #11 took **rows 7 and 8
 (entity-identifier modes, task loss/metrics) to ✅** by rendering both real catalogs live in
 `/studio/train` — the api caught up to the web in runs #8–#9, and run #11 built the web half. Only row
