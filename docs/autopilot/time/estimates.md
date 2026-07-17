@@ -1,8 +1,8 @@
 ---
 autopilot_doc: time
-version: 0.2.20
+version: 0.2.21
 created: 2026-06-24
-updated: 2026-07-13
+updated: 2026-07-17
 ---
 # LIULIAN autopilot — time / effort estimates
 
@@ -51,6 +51,7 @@ runs produce data.
 | 2026-07-11 | SR-1 climatology outlook (api + web, end-to-end) | 6 | 7 | ~20 min | 0 | **1.17×** — the api band helper + endpoint landed clean; **+1 research-critic round** (pre-aggregate to one value per (year, doy) so sub-daily data doesn't pollute the cross-year band); **+1 detour** when `dev-linux.sh` hung on the 1.7 GB NTFS dead-symlink `find` (fixed by running `next dev` directly → 1.3 s). Shipped SR-1 end-to-end: 45/45 api tests + a 0-console-error web SVG band. `web-ui`. |
 | 2026-07-12 | SR-2 web threshold-exceedance timeline | 5 | 5 | ~13 min | 0 | **1.0×** — **composed two already-real endpoints** (`/series` run #9 + `/alerts/evaluate` run #10) into a server-side SVG (series line + threshold + firing dots, p75 default threshold); web-only, no api change. Ran the user's `/harness-sync` first (already up to date). Direct-`next` boot (8.6s, dodging the NTFS scan), 0 console errors. Row 13 → ✅. `web-ui`. |
 | 2026-07-13 | SR-3 real CPU baseline (Ridge-AR, api + web) | 7 | 7 | ~24 min | 0 | **1.0×** — implemented OLS/Ridge in **pure Python** (the light venv has no numpy/sklearn/scipy); prototyped the math on real ETTh1 first (NSE 0.934) so the endpoint wasn't guesswork, added a synthetic-AR(1) learning test + the **honest persistence baseline** (research-critic: last-value ties the AR on hourly data — surfaced, not hidden), then the web chart. End-to-end: 47/47 api tests + a 0-console-error web render. The first genuine train/eval. `api-wiring`. |
+| 2026-07-17 | SR-4 fair CPU baseline leaderboard (api + web) | 5 | 5 | ~20 min | 0 | **1.0×** — the modular SR-3 pieces paid off: `leaderboard()` + `_ridge_ar_predict_span()` composed on the existing `_solve`/`_metrics` and landed first try, and a shared `_resolve_series()` de-duplicated the 404 path. Prototyped the ranking on real ETTh1 first (persistence 0.9373 tops, constant-mean −9.28 — the honest result, not staged), added a synthetic-AR fairness/ranking test, then the web NSE-bar table. End-to-end: 49/49 api tests + a 0-console-error web render. A **catch-up run** (4 stacked cron fires collapsed by the idempotency guard) + a cron re-arm at the 7-day cap were the only non-code overhead. `web-ui`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
@@ -61,4 +62,4 @@ runs produce data.
 | `audit-matrix` | **~1.15** | 2 | read-only cross-repo audit / coverage / feature-mining cards; C-bootstrap 1.25× (3-repo sweep) and the Swiss-River mining 1.0× (a subagent inventory in parallel with my doc reads kept it on estimate). Use ~1.15 until n≥3 |
 | `build-fix` | **1.5** | 1 | ~×1.5 for packaging / build-config debugging cards until n≥3 narrows it |
 | `api-wiring` | **~1.15** | 11 | api→engine endpoint wiring (1.0–1.5× across `/models`, `/datasets`, `n_features`, date span, PEMS stations, real preview, identifier catalog, task options, charting series, config validation, alert eval); the reused catalog-endpoint pattern lands at ~1.0–1.2× consistently, first-of-a-kind contract tracing at ~1.5×. Reading the engine source/config first for ground truth (axis semantics, name contract, the `identifier_spaces` block, `PredictionTask` vs `BaseTask`) is what keeps the reused ones cheap; the mandatory screenshot + occasional detours (a self-update re-sync, a formatter footgun) are the rest of the overhead |
-| `web-ui` | **~1.15** | 3 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code. Cheap once `node_modules` is warm — BUT `dev-linux.sh`'s `find -xtype l` dead-symlink scan over the 1.7 GB NTFS `node_modules` can hang under disk contention (run #16); run `next dev` **directly** to skip it (booted in 1.3 s). Server-side SVG charts (run #16 outlook band) are as cheap as text pages |
+| `web-ui` | **~1.1** | 4 | a web page mirroring an existing one; the isolated dev-server boot + `next` compile + screenshot is the overhead, not the code. Cheap once `node_modules` is warm — BUT `dev-linux.sh`'s `find -xtype l` dead-symlink scan over the 1.7 GB NTFS `node_modules` can hang under disk contention (run #16); run `next dev` **directly** to skip it (booted in 1.3 s). Server-side SVG charts (run #16 outlook band) + table+bar leaderboards (run #19) are as cheap as text pages; the four samples all land at ~1.0× |
