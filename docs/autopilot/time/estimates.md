@@ -1,8 +1,8 @@
 ---
 autopilot_doc: time
-version: 0.2.21
+version: 0.2.22
 created: 2026-06-24
-updated: 2026-07-17
+updated: 2026-07-18
 ---
 # LIULIAN autopilot — time / effort estimates
 
@@ -52,6 +52,7 @@ runs produce data.
 | 2026-07-12 | SR-2 web threshold-exceedance timeline | 5 | 5 | ~13 min | 0 | **1.0×** — **composed two already-real endpoints** (`/series` run #9 + `/alerts/evaluate` run #10) into a server-side SVG (series line + threshold + firing dots, p75 default threshold); web-only, no api change. Ran the user's `/harness-sync` first (already up to date). Direct-`next` boot (8.6s, dodging the NTFS scan), 0 console errors. Row 13 → ✅. `web-ui`. |
 | 2026-07-13 | SR-3 real CPU baseline (Ridge-AR, api + web) | 7 | 7 | ~24 min | 0 | **1.0×** — implemented OLS/Ridge in **pure Python** (the light venv has no numpy/sklearn/scipy); prototyped the math on real ETTh1 first (NSE 0.934) so the endpoint wasn't guesswork, added a synthetic-AR(1) learning test + the **honest persistence baseline** (research-critic: last-value ties the AR on hourly data — surfaced, not hidden), then the web chart. End-to-end: 47/47 api tests + a 0-console-error web render. The first genuine train/eval. `api-wiring`. |
 | 2026-07-17 | SR-4 fair CPU baseline leaderboard (api + web) | 5 | 5 | ~20 min | 0 | **1.0×** — the modular SR-3 pieces paid off: `leaderboard()` + `_ridge_ar_predict_span()` composed on the existing `_solve`/`_metrics` and landed first try, and a shared `_resolve_series()` de-duplicated the 404 path. Prototyped the ranking on real ETTh1 first (persistence 0.9373 tops, constant-mean −9.28 — the honest result, not staged), added a synthetic-AR fairness/ranking test, then the web NSE-bar table. End-to-end: 49/49 api tests + a 0-console-error web render. A **catch-up run** (4 stacked cron fires collapsed by the idempotency guard) + a cron re-arm at the 7-day cap were the only non-code overhead. `web-ui`. |
+| 2026-07-18 | SR-5 out-of-sample climatology coverage (api + web) | 6 | 7 | ~24 min | 0 | **1.17×** — the metric + endpoint reused SR-1's date / percentile infra and landed clean, but **+1 research-critic round** was decisive: the first real number was coverage **0.03** (vs nominal 0.80), which *looked* like a bug — diagnosed it by printing the train-vs-test value ranges (test median sits above the train p90 → genuine non-stationarity, NOT a bug) BEFORE trusting it, then reframed the whole unit as an honest non-stationarity diagnostic that motivates conformal. Split the metric into a pure `_coverage_from_weekly()` so the discrimination (stationary ≈0.65 vs trending ≈0.0) is unit-testable without a CSV. 51/51 api tests + a 0-console-error web panel. `api-wiring`. |
 
 ### Calibration coefficients (actual/estimate, by category)
 
